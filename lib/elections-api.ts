@@ -80,6 +80,7 @@ export const electionsApi = {
   freezeVoterRoll: (cycleId: string, input: { cutoffAt: string; approvalReference: string }) =>
     request<any>(`/elections/cycles/${cycleId}/voter-roll/freeze`, { method: "POST", body: JSON.stringify(input) }),
   listCycles: () => request<ElectionCycle[]>("/elections/cycles"),
+  listIecCycles: () => request<ElectionCycle[]>("/elections/iec/cycles"),
   getCyclePublication: (cycleId: string) =>
     request<ElectionPublication | null>("/elections/cycles/" + cycleId + "/publication"),
   createCyclePublication: (cycleId: string, input: {
