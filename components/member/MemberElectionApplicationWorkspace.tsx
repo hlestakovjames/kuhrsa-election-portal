@@ -89,11 +89,11 @@ export default function MemberElectionApplicationWorkspace() {
         <label className="block text-sm font-bold text-[#0B2633]">Elective position
           <select required value={positionId} onChange={(event) => { setPositionId(event.target.value); setRunningMate(null); }} className="mt-2 w-full rounded-xl border border-[#DCEAF0] bg-[#FAFCFD] px-4 py-3 text-sm">
             <option value="">Select a position</option>
-            {positions.map((position) => <option key={position.id} value={position.id}>{position.name}</option>)}
+            {positions.filter((position) => !position.name.toLowerCase().includes("vice chairperson") && !position.code.toLowerCase().includes("vice_chairperson")).map((position) => <option key={position.id} value={position.id}>{position.name}</option>)}
           </select>
         </label>
       </div>
-      {isJointTicket && <section className="rounded-2xl border border-[#CE26A4]/20 bg-[#FDF5FB] p-5">
+      <p className="text-xs leading-5 text-black/50">The Chairperson and Vice Chairperson are a joint elective ticket; the Vice Chairperson is nominated as the running mate, not as a separate application.</p>\n      {isJointTicket && <section className="rounded-2xl border border-[#CE26A4]/20 bg-[#FDF5FB] p-5">
         <h2 className="text-sm font-black text-[#0B2633]">Joint Chairperson / Vice Chairperson ticket</h2>
         <p className="mt-1 text-xs leading-5 text-black/55">Enter the KUHRSA membership number of the proposed running mate. The account must be verified by the central system.</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
