@@ -147,7 +147,8 @@ function PublishedNoticeList({ publications, loading }: { publications: Election
 export default function MemberElectionsWorkspace({ view }: Props) {
   const [cycles, setCycles] = useState<OpenCycle[]>([]);
   const [eligibility, setEligibility] = useState<Eligibility | null>(null);
-  const [applications, setApplications] = useState<Application[]>([]);\n  const [publications, setPublications] = useState<ElectionPublication[]>([]);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [publications, setPublications] = useState<ElectionPublication[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -157,7 +158,8 @@ export default function MemberElectionsWorkspace({ view }: Props) {
     setError("");
     const needsCycles = view === "overview" || view === "active" || view === "information";
     const needsEligibility = view === "overview" || view === "eligibility" || view === "voting";
-    const needsApplications = view === "overview" || view === "candidates";\n    const needsPublications = view === "overview" || view === "information";
+    const needsApplications = view === "overview" || view === "candidates";
+    const needsPublications = view === "overview" || view === "information";
 
     Promise.allSettled([
       needsCycles ? electionsApi.openCycles() : Promise.resolve([]),
@@ -207,7 +209,8 @@ export default function MemberElectionsWorkspace({ view }: Props) {
               </div>
             </section>
           )}
-          {(view === "overview" || view === "information") && <PublishedNoticeList publications={publications} loading={loading} />}\n          <CycleList cycles={cycles} loading={loading} />
+          {(view === "overview" || view === "information") && <PublishedNoticeList publications={publications} loading={loading} />}
+          <CycleList cycles={cycles} loading={loading} />
           {view === "overview" && (
             <div className="flex flex-wrap gap-3">
               <Link href="/dashboard/elections/apply" className="rounded-xl bg-[#0B2633] px-4 py-3 text-sm font-bold text-white">My candidate applications</Link>
