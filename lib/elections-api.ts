@@ -36,6 +36,22 @@ export type ElectionCycle = {
   ballotMethodUniversityApprovalReference?: string | null;
   commission?: ElectoralCommission | null;
 };
+export type ElectionPublication = {
+  id: string; electionCycleId: string;
+  status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+  headline: string; summary: string; details: string; timetable: string;
+  nominationGuidance: string; candidateInformation: string; helpContact: string;
+  visibleFrom: string; publicationApprovalReference?: string | null;
+  publicationApprovedAt?: string | null; createdAt: string; publishedAt?: string | null;
+  withdrawnAt?: string | null; withdrawalReason?: string | null;
+  electionCycle?: {
+    id: string; code: string; title: string; status: string;
+    nominationsOpenAt: string; nominationsCloseAt: string;
+    campaignStartsAt: string; campaignEndsAt: string;
+    votingStartsAt: string; votingEndsAt: string;
+    universityApprovalReference?: string; organisationalApprovalReference?: string;
+  };
+};
 export type ElectoralCommissioner = { id: string; fullName: string; memberId?: string | null; member?: { memberNumber: string } | null; status: string; office?: string | null };
 export type ElectoralCommission = {
   id: string; electionCycleId: string; status: string;
@@ -57,6 +73,32 @@ export const electionsApi = {
   freezeVoterRoll: (cycleId: string, input: { cutoffAt: string; approvalReference: string }) =>
     request<any>(`/elections/cycles/${cycleId}/voter-roll/freeze`, { method: "POST", body: JSON.stringify(input) }),
   listCycles: () => request<ElectionCycle[]>("/elections/cycles"),
+  getCyclePublication: (cycleId: string) =>
+    request<ElectionPublication | null>("/elections/cycles/" + cycleId + "/publication"),
+  createCyclePublication: (cycleId: string, input: {
+    headline: string; summary: string; details: string; timetable: string;
+    nominationGuidance: string; candidateInformation: string; helpContact: string;
+    visibleFrom: string;
+  }) => request<ElectionPublication>("/elections/cycles/" + cycleId + "/publication", {
+    method: "POST", body: JSON.stringify(input),
+  }),
+  updateCyclePublication: (publicationId: string, input: {
+    headline: string; summary: string; details: string; timetable: string;
+    nominationGuidance: string; candidateInformation: string; helpContact: string;
+    visibleFrom: string;
+  }) => request<ElectionPublication>("/elections/publications/" + publicationId, {
+    method: "PATCH", body: JSON.stringify(input),
+  }),
+  publishCyclePublication: (publicationId: string, input: {
+    publicationApprovalReference: string; publicationApprovedAt: string;
+  }) => request<ElectionPublication>("/elections/publications/" + publicationId + "/publish", {
+    method: "POST", body: JSON.stringify(input),
+  }),
+  withdrawCyclePublication: (publicationId: string, reason: string) =>
+    request<ElectionPublication>("/elections/publications/" + publicationId + "/withdraw", {
+      method: "POST", body: JSON.stringify({ reason }),
+    }),
+  memberPublications: () => request<ElectionPublication[]>("/elections/member/publications"),
   createCycle: (input: {
     code: string; title: string; description?: string;
     nominationsOpenAt: string; nominationsCloseAt: string;
