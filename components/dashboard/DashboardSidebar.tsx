@@ -59,7 +59,7 @@ function getMemberSections(): NavSection[] {
         { label: "Election Overview", href: "/dashboard/elections", icon: "elections" },
         { label: "My Eligibility", href: "/dashboard/elections/eligibility", icon: "elections" },
         { label: "Candidate Application", href: "/dashboard/elections/apply", icon: "elections" },
-        { label: "My Applications", href: "/dashboard/elections/apply", icon: "users" },
+        { label: "My Applications", href: "/dashboard/elections/applications", icon: "users" },
         { label: "Voting", href: "/dashboard/elections/voting", icon: "elections" },
         { label: "Election Petitions", href: "/dashboard/elections/petition", icon: "reports" },
         { label: "IEC Leadership", href: "/dashboard/elections/iec-leadership", icon: "leadership" },
