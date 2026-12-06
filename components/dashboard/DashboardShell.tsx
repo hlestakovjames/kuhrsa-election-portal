@@ -22,6 +22,7 @@ const titles: Record<PortalType, string> = {
   member: "Member Election Workspace",
   executive: "Executive Election Workspace",
   administration: "Election Administration",
+  ga: "General Assembly Decision Workspace",
 };
 
 export default function DashboardShell({

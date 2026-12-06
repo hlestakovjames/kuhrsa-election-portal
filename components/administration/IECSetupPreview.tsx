@@ -1,123 +1,244 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { electionsApi } from "@/lib/elections-api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { electionsApi, type ElectionCycle, type ElectoralCommission } from "@/lib/elections-api";
+
+function dateInput(value?: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
+
+function formatDate(value?: string | null) {
+  if (!value) return "Not recorded";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" }).format(date);
+}
 
 export default function IECSetupPreview() {
-  const [cycle, setCycle] = useState("2026/27");
+  const [cycles, setCycles] = useState<ElectionCycle[]>([]);
+  const [cycleId, setCycleId] = useState("");
+  const [commission, setCommission] = useState<ElectoralCommission | null>(null);
   const [invitationReference, setInvitationReference] = useState("");
   const [invitationDate, setInvitationDate] = useState("");
-  const [commissioners, setCommissioners] = useState(Array.from({ length: 7 }, () => ""));
-  const [commissionerMemberNumbers, setCommissionerMemberNumbers] = useState(Array.from({ length: 7 }, () => ""));
-  const [nominationsOpenAt, setNominationsOpenAt] = useState("");
-  const [nominationsCloseAt, setNominationsCloseAt] = useState("");
-  const [campaignStartsAt, setCampaignStartsAt] = useState("");
-  const [campaignEndsAt, setCampaignEndsAt] = useState("");
-  const [votingStartsAt, setVotingStartsAt] = useState("");
-  const [votingEndsAt, setVotingEndsAt] = useState("");
-  const [universityApprovalReference, setUniversityApprovalReference] = useState("");
-  const [universityApprovalAt, setUniversityApprovalAt] = useState("");
-  const [preview, setPreview] = useState(false);
+  const [memberNumbers, setMemberNumbers] = useState(Array.from({ length: 7 }, () => ""));
+  const [replacementNumbers, setReplacementNumbers] = useState<Record<string, string>>({});
+  const [replacingId, setReplacingId] = useState("");
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [cycleId, setCycleId] = useState<string | null>(null);
-  const [commissionId, setCommissionId] = useState<string | null>(null);
-  const [commissionStatus, setCommissionStatus] = useState<string | null>(null);
-  const [commissionerRecords, setCommissionerRecords] = useState<Array<{ id: string; fullName: string; memberId?: string | null; office?: string | null }>>([]);
-  const [apiMessage, setApiMessage] = useState("");
-  const [apiError, setApiError] = useState("");
-  const filledCount = commissioners.filter((name) => name.trim().length > 0).length;
-  const canPreview = Boolean(cycle.trim() && invitationReference.trim() && invitationDate && filledCount === 7);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     let active = true;
-    electionsApi.listCycles().then((items) => {
-      const code = `KUHRSA-${cycle.trim().replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toUpperCase()}`;
-      const existing = items.find((item) => item.code === code);
-      if (active && existing) {
-        setCycleId(existing.id);
-        if (existing.commission) {
-          setCommissionId(existing.commission.id);
-          setCommissionStatus(existing.commission.status);
-          setCommissionerRecords(existing.commission.commissioners);
-          setInvitationReference(existing.commission.invitationReference ?? "");
-          setInvitationDate(existing.commission.invitationDate?.slice(0, 10) ?? "");
-          setCommissioners(Array.from({ length: 7 }, (_, index) => existing.commission?.commissioners[index]?.fullName ?? ""));
-          setCommissionerMemberNumbers(Array.from({ length: 7 }, (_, index) => existing.commission?.commissioners[index]?.member?.memberNumber ?? ""));
+    electionsApi.listIecCycles()
+      .then((items) => {
+        if (!active) return;
+        setCycles(items);
+        if (items.length > 0) {
+          setCycleId(items[0].id);
+          loadCycleCommission(items[0]);
         }
-      }
-    }).catch(() => { /* setup access may be limited for member-only users */ });
+      })
+      .catch((cause) => setError(cause instanceof Error ? cause.message : "Election cycles could not be loaded."))
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
-  async function openNominations() {
-    if (!cycleId || !nominationsOpenAt || !nominationsCloseAt || !campaignStartsAt || !campaignEndsAt || !votingStartsAt || !votingEndsAt || !universityApprovalReference.trim() || !universityApprovalAt) return;
-    setSaving(true); setApiError(""); setApiMessage("");
+  const loadCycleCommission = useCallback((cycle: ElectionCycle) => {
+    const existing = cycle.commission ?? null;
+    setCommission(existing);
+    setInvitationReference(existing?.invitationReference ?? "");
+    setInvitationDate(dateInput(existing?.invitationDate));
+    setMemberNumbers(Array.from({ length: 7 }, (_, index) => existing?.commissioners[index]?.memberNumber ?? ""));
+  }, []);
+
+  const selectedCycle = useMemo(() => cycles.find((item) => item.id === cycleId) ?? null, [cycles, cycleId]);
+  const editable = !commission || commission.status === "SETUP";
+  const uniqueCount = new Set(memberNumbers.map((value) => value.trim().toUpperCase()).filter(Boolean)).size;
+  const completeRoster = memberNumbers.every((value) => value.trim()) && uniqueCount === 7;
+  const canCreate = Boolean(selectedCycle && !commission && invitationReference.trim() && invitationDate);
+  const canSubmit = Boolean(
+    commission && commission.status === "SETUP" && commission.commissioners.length === 7
+    && commission.commissioners.every((item) => item.status === "PROPOSED"),
+  );
+
+  function updateMemberNumber(index: number, value: string) {
+    setMemberNumbers((current) => current.map((item, position) => position === index ? value.toUpperCase() : item));
+    setMessage("");
+  }
+
+  async function createCommission() {
+    if (!selectedCycle || !canCreate || saving) return;
+    setSaving(true); setError(""); setMessage("");
     try {
-      const updated = await electionsApi.openNominations(cycleId, {
-        nominationsOpenAt, nominationsCloseAt, campaignStartsAt, campaignEndsAt, votingStartsAt, votingEndsAt,
-        universityApprovalReference: universityApprovalReference.trim(),
-        universityApprovalAt,
+      const created = await electionsApi.createCommission(selectedCycle.id, {
+        invitationReference: invitationReference.trim(),
+        invitationDate,
       });
-      setApiMessage(`Nominations opened in the system. Current cycle status: ${updated.status}. Member applications are accepted only within the configured time window.`);
-    } catch (error) {
-      setApiError(error instanceof Error ? error.message : "Unable to open nominations.");
+      setCommission({ ...created, commissioners: [] });
+      setCycles((current) => current.map((item) => item.id === selectedCycle.id ? { ...item, commission: { ...created, commissioners: [] } } : item));
+      setMessage("IEC technical workspace created. It is not operational and has no Commissioner decision authority yet.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "IEC workspace could not be created.");
     } finally { setSaving(false); }
   }
 
+  async function saveNominees() {
+    if (!commission || !completeRoster || saving || commission.status !== "SETUP") return;
+    setSaving(true); setError(""); setMessage("");
+    try {
+      const updated = await electionsApi.replaceCommissioners(commission.id, memberNumbers);
+      setCommission(updated);
+      setCycles((current) => current.map((item) => item.id === cycleId ? { ...item, commission: updated } : item));
+      setMessage("Seven verified member accounts have been saved as proposed Commissioners. They are not approved or operational.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Commissioner nominations could not be saved.");
+    } finally { setSaving(false); }
+  }
+
+  async function replaceUnapproved(commissionerId: string) {
+    const memberNumber = replacementNumbers[commissionerId]?.trim();
+    if (!commission || !memberNumber || replacingId) return;
+    setReplacingId(commissionerId); setError(""); setMessage("");
+    try {
+      const updated = await electionsApi.replaceUnapprovedCommissioner(commission.id, commissionerId, memberNumber);
+      setCommission(updated);
+      setCycles((current) => current.map((item) => item.id === cycleId ? { ...item, commission: updated } : item));
+      setReplacementNumbers((current) => ({ ...current, [commissionerId]: "" }));
+      setMessage("The rejected nominee has been replaced with a verified active member account. The IEC remains pending GA consideration for the replacement nominee.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The rejected nominee could not be replaced.");
+    } finally { setReplacingId(""); }
+  }
+
+  async function submitForGa() {
+    if (!commission || !canSubmit || submitting) return;
+    setSubmitting(true); setError(""); setMessage("");
+    try {
+      const updated = await electionsApi.submitForGaApproval(commission.id);
+      setCommission(updated);
+      setCycles((current) => current.map((item) => item.id === cycleId ? { ...item, commission: updated } : item));
+      setMessage("The seven proposed Commissioners have been submitted for individual General Assembly decisions. The IEC remains non-operational until all seven are approved.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "IEC submission could not be sent to the General Assembly.");
+    } finally { setSubmitting(false); }
+  }
 
   return (
     <section className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_8px_30px_rgba(11,38,51,0.04)] sm:p-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div><p className="text-xs font-black uppercase tracking-[0.15em] text-[#CE26A4]">IEC technical setup interface</p><h2 className="mt-2 text-xl font-black text-[#0B2633]">IEC technical setup</h2><p className="mt-2 text-sm leading-6 text-black/50">The intended setup workflow allows Super Administrators and authorised Administrators to prepare the technical IEC workspace and submit seven proposed Commissioners for General Assembly consideration. The System Owner is a distinct protected platform authority, not an ordinary Administrator or Super Administrator, and retains the owner-level exception enforced by the backend. Setup does not constitute the IEC or appoint Commissioners; operational IEC decisions remain reserved for duly approved Commissioners.</p></div>
-        <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-black uppercase text-amber-700">Backend integration pending</span>
-      </div>
-
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
-        <label className="block"><span className="text-xs font-bold text-black/55">Electoral cycle</span><input value={cycle} onChange={(event) => { setCycle(event.target.value); setPreview(false); }} className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#168DB8]" /></label>
-        <div className="rounded-xl bg-[#F8FBFC] p-4"><p className="text-xs font-bold text-black/50">Commissioner nominations</p><p className="mt-1 text-2xl font-black text-[#0B2633]">{filledCount} / 7</p><p className="text-xs text-black/45">Exactly seven proposed nominees are required for the preview.</p></div>
-      </div>
-
-      <div className="mt-6 rounded-2xl bg-[#F8FBFC] p-5">
-        <h3 className="text-sm font-black text-[#0B2633]">Executive Board invitation record</h3>
-        <p className="mt-1 text-xs leading-5 text-black/45">The Executive Board initiates the invitation/application process. Creating this workspace does not make its creator the inviting authority.</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <label className="block"><span className="text-xs font-bold text-black/55">Invitation / notice reference</span><input value={invitationReference} onChange={(event) => { setInvitationReference(event.target.value); setPreview(false); }} placeholder="Executive Board notice reference" className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-[#168DB8]" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">Invitation date</span><input type="date" value={invitationDate} onChange={(event) => { setInvitationDate(event.target.value); setPreview(false); }} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-[#168DB8]" /></label>
+        <div>
+          <p className="text-xs font-black uppercase tracking-[0.15em] text-[#CE26A4]">IEC technical setup</p>
+          <h2 className="mt-2 text-xl font-black text-[#0B2633]">Establish an Electoral Commission</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-black/50">Administrators prepare the technical workspace and submit exactly seven verified member nominees. The General Assembly makes the individual approval decisions. Setup itself does not create an operational IEC.</p>
         </div>
+        <span className="w-fit rounded-full bg-[#168DB8]/10 px-3 py-1.5 text-[10px] font-black uppercase text-[#168DB8]">Backend connected</span>
       </div>
 
-      <div className="mt-6 grid gap-3 md:grid-cols-2">
-        {commissioners.map((name, index) => <div key={index} className="rounded-xl border border-black/10 bg-white p-3"><label className="block"><span className="text-xs font-bold text-black/55">Proposed Commissioner {index + 1} · Full name</span><input value={name} onChange={(event) => { setCommissioners((current) => current.map((value, i) => i === index ? event.target.value : value)); setPreview(false); }} placeholder="Full name" className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#168DB8]" /></label><label className="mt-3 block"><span className="text-xs font-bold text-black/55">Optional KUHRSA member number</span><input value={commissionerMemberNumbers[index]} onChange={(event) => setCommissionerMemberNumbers((current) => current.map((value, i) => i === index ? event.target.value : value))} placeholder="Link member account if applicable" className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#168DB8]" /></label></div>)}
+      <div className="mt-6">
+        <label className="block text-xs font-bold text-black/55">Election cycle
+          <select value={cycleId} disabled={loading || cycles.length === 0} onChange={(event) => {
+            const nextId = event.target.value;
+            setCycleId(nextId);
+            const nextCycle = cycles.find((item) => item.id === nextId);
+            if (nextCycle) loadCycleCommission(nextCycle);
+            setError(""); setMessage("");
+          }} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-[#0B2633] md:max-w-xl">
+            <option value="">Select an election cycle</option>
+            {cycles.map((cycle) => <option key={cycle.id} value={cycle.id}>{cycle.code} · {cycle.title}</option>)}
+          </select>
+        </label>
+        {loading && <p className="mt-2 text-xs text-black/45">Loading election cycles…</p>}
+        {!loading && cycles.length === 0 && <p className="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Create an election cycle before establishing its IEC.</p>}
       </div>
 
-      <section className="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-        <h3 className="text-sm font-black text-[#0B2633]">Commissioners' internal leadership</h3>
-        <p className="mt-2 text-sm leading-6 text-amber-900">
-          The Constitution requires the seven approved Commissioners to elect their own Chairperson, Vice Chairperson and Secretary. The member Commissioner workspace now records each collective election result with the meeting date, resolution reference, attendance and vote breakdown. The platform preserves this as submitted evidence; it does not independently verify the underlying meeting or invent a quorum, voting method or winning threshold. Only approved Commissioners can submit these records.
-        </p>
-      </section>
+      {selectedCycle && (
+        <>
+          <div className="mt-6 rounded-2xl bg-[#F8FBFC] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><p className="text-xs font-black uppercase tracking-wider text-black/40">Commission status</p><p className="mt-1 text-lg font-black text-[#0B2633]">{commission?.status.replaceAll("_", " ") ?? "Not established"}</p></div>
+              <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black/55">{commission?.commissioners.length ?? 0} / 7 nominees recorded</span>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-black/50">Election cycle: {selectedCycle.title} · {selectedCycle.code}. Cycle status: {selectedCycle.status.replaceAll("_", " ")}.</p>
+          </div>
 
-      <button type="button" disabled={!canPreview} onClick={() => setPreview(true)} className="mt-6 rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white hover:bg-[#163C4B] disabled:cursor-not-allowed disabled:opacity-40">Preview setup record</button>
-      <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Official IEC creation and submission are not enabled in this feature. First create and save the election cycle in Election Preparation. IEC establishment will be delivered as a separate complete feature with its own backend integration and approval safeguards.</p>
-      {apiError && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{apiError}</p>}
-      {apiMessage && <div className="mt-4 rounded-xl border border-[#168DB8]/20 bg-[#168DB8]/5 p-4 text-sm text-[#0B2633]">{apiMessage}<p className="mt-1 text-xs text-black/50">Commission ID: {commissionId}</p></div>}
-      {commissionId && <p className="mt-3 text-xs text-black/45">Current IEC status: {commissionStatus ?? "Unknown"}. GA approval is a separate constitutional decision. The setup creator cannot approve their own submission. Ordinary Administrator and Super Administrator roles cannot use platform access as GA authority; the distinct System Owner exception remains protected and is subject to the backend's creator-separation check.</p>}
-      {commissionId && commissionStatus === "ACTIVE" && <div className="mt-7 rounded-2xl border border-[#168DB8]/20 bg-[#F8FBFC] p-5">
-        <h3 className="text-sm font-black text-[#0B2633]">Open nominations</h3>
-        <p className="mt-1 text-xs leading-5 text-black/45">This action is restricted to an approved Commissioner and requires University approval plus a complete ordered timetable: nominations, campaign and voting windows.</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <label className="block"><span className="text-xs font-bold text-black/55">Nominations open</span><input type="datetime-local" value={nominationsOpenAt} onChange={(event) => setNominationsOpenAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">Nominations close</span><input type="datetime-local" value={nominationsCloseAt} onChange={(event) => setNominationsCloseAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">Campaign starts</span><input type="datetime-local" value={campaignStartsAt} onChange={(event) => setCampaignStartsAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">Campaign ends</span><input type="datetime-local" value={campaignEndsAt} onChange={(event) => setCampaignEndsAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">Voting starts</span><input type="datetime-local" value={votingStartsAt} onChange={(event) => setVotingStartsAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">Voting ends</span><input type="datetime-local" value={votingEndsAt} onChange={(event) => setVotingEndsAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">University approval reference</span><input value={universityApprovalReference} onChange={(event) => setUniversityApprovalReference(event.target.value)} placeholder="University approval / letter reference" className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-          <label className="block"><span className="text-xs font-bold text-black/55">University approval date</span><input type="date" value={universityApprovalAt} onChange={(event) => setUniversityApprovalAt(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm" /></label>
-        </div>
-        <button type="button" disabled={saving || !nominationsOpenAt || !nominationsCloseAt || !campaignStartsAt || !campaignEndsAt || !votingStartsAt || !votingEndsAt || !universityApprovalReference.trim() || !universityApprovalAt} onClick={openNominations} className="mt-4 rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{saving ? "Opening nominations…" : "Open nominations"}</button>
-      </div>}
-      {preview && <div className="mt-5 rounded-2xl border border-[#168DB8]/20 bg-[#168DB8]/5 p-5"><p className="text-xs font-black uppercase tracking-wider text-[#168DB8]">Local preview · official status is shown above</p><p className="mt-2 text-sm font-black text-[#0B2633]">Cycle {cycle} · Seven proposed Commissioners</p><p className="mt-1 text-xs text-black/55">Executive Board invitation: {invitationReference} · {invitationDate}</p><ol className="mt-3 grid gap-2 sm:grid-cols-2">{commissioners.map((name,index)=><li key={index} className="text-sm text-black/65">{index+1}. {name}</li>)}</ol><p className="mt-3 text-xs text-black/55">Internal leadership: {["CHAIRPERSON", "VICE_CHAIRPERSON", "SECRETARY"].map((office) => commissionerRecords.find((item) => item.office === office)?.fullName ?? "Not yet elected").join(" · ")}</p><p className="mt-3 text-xs font-bold text-amber-700">This local preview is illustrative. Use the saved status and Commissioner actions above for official workflow records.</p></div>}
+          {!commission && (
+            <div className="mt-6 space-y-4">
+              <div>
+                <h3 className="text-sm font-black text-[#0B2633]">Executive Board invitation record</h3>
+                <p className="mt-1 text-xs leading-5 text-black/45">Record the Executive Board's invitation or recruitment notice. This records the initiating reference; it does not grant constitutional authority to the portal user creating the technical workspace.</p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <label className="block text-xs font-bold text-black/55">Invitation / notice reference
+                  <input value={invitationReference} onChange={(event) => setInvitationReference(event.target.value)} placeholder="Executive Board notice reference" className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm" />
+                </label>
+                <label className="block text-xs font-bold text-black/55">Invitation date
+                  <input type="date" value={invitationDate} onChange={(event) => setInvitationDate(event.target.value)} className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm" />
+                </label>
+              </div>
+              <button type="button" disabled={!canCreate || saving} onClick={createCommission} className="rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Creating IEC workspace…" : "Create technical IEC workspace"}</button>
+            </div>
+          )}
+
+          {commission && (
+            <>
+              <div className="mt-6 rounded-2xl border border-black/[0.06] p-5">
+                <h3 className="text-sm font-black text-[#0B2633]">Executive Board invitation</h3>
+                <p className="mt-2 text-sm text-black/60">Reference: {commission.invitationReference}</p>
+                <p className="mt-1 text-sm text-black/60">Date: {formatDate(commission.invitationDate)}</p>
+              </div>
+
+              <div className="mt-6">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div><h3 className="text-sm font-black text-[#0B2633]">Seven proposed Commissioners</h3><p className="mt-1 text-xs leading-5 text-black/45">Enter KUHRSA member numbers. The backend verifies active membership, completed account activation and an active linked user account. Names are retrieved from verified member records.</p></div>
+                  <span className="text-xs font-bold text-black/45">{uniqueCount} unique member numbers entered</span>
+                </div>
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  {memberNumbers.map((memberNumber, index) => {
+                    const record = commission.commissioners[index];
+                    return (
+                      <div key={index} className="rounded-xl border border-black/10 p-4">
+                        <div className="flex items-center justify-between gap-2"><span className="text-xs font-black text-black/55">Nominee {index + 1}</span>{record && <span className={"rounded-full px-2 py-1 text-[10px] font-bold " + (record.status === "APPROVED" ? "bg-emerald-50 text-emerald-700" : record.status === "REJECTED" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{record.status}</span>}</div>
+                        {editable ? (
+                          <input value={memberNumber} onChange={(event) => updateMemberNumber(index, event.target.value)} placeholder="KUHRSA member number" className="mt-3 w-full rounded-xl border border-black/10 px-4 py-3 text-sm" />
+                        ) : (
+                          <p className="mt-3 text-sm font-semibold text-[#0B2633]">{record?.fullName ?? "Nominee"} · {record?.memberNumber ?? memberNumber}</p>
+                        )}
+                        {record && <p className="mt-1 text-xs text-black/45">{record.fullName} · {record.memberNumber}</p>}
+                        {record && (record.status === "REJECTED" || record.status === "PROPOSED") && commission?.status === "AWAITING_GA_APPROVAL" && (
+                          <div className="mt-3 rounded-xl bg-red-50 p-3">
+                            <p className="text-xs leading-5 text-red-800">{record.status === "REJECTED" ? "GA rejection: " + (record.gaDecisionReason || "Reason recorded in the GA decision log") + "." : "This nominee has not yet received an individual GA decision."} Replace this nominee individually if they withdraw or become ineligible; the other six decisions remain intact.</p>
+                            <input value={replacementNumbers[record.id] ?? ""} onChange={(event) => setReplacementNumbers((current) => ({ ...current, [record.id]: event.target.value }))} placeholder="Replacement KUHRSA member number" className="mt-3 w-full rounded-lg border border-red-200 bg-white px-3 py-2.5 text-sm" />
+                            <button type="button" onClick={() => replaceUnapproved(record.id)} disabled={!replacementNumbers[record.id]?.trim() || replacingId === record.id || commission.status !== "AWAITING_GA_APPROVAL"} className="mt-2 rounded-lg bg-[#0B2633] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{replacingId === record.id ? "Verifying replacement…" : "Replace unapproved nominee"}</button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {editable && (
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button type="button" disabled={!completeRoster || saving} onClick={saveNominees} className="rounded-xl border border-[#168DB8]/30 px-5 py-3 text-sm font-bold text-[#168DB8] disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Verifying and saving…" : "Verify and save seven nominees"}</button>
+                    {commission.commissioners.length === 7 && <button type="button" disabled={!canSubmit || submitting} onClick={submitForGa} className="rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{submitting ? "Submitting to GA…" : "Submit seven nominees for GA approval"}</button>}
+                  </div>
+                )}
+                {commission.status === "ACTIVE" && <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">All seven nominees have received individual GA approval. The IEC is now operational. Commissioner access has been assigned only to these seven verified member accounts.</p>}
+              </div>
+            </>
+          )}
+        </>
+      )}
+
+      {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+      {message && <p role="status" className="mt-5 rounded-xl border border-[#168DB8]/20 bg-[#168DB8]/5 p-4 text-sm text-[#0B2633]">{message}</p>}
     </section>
   );
 }

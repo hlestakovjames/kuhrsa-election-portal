@@ -83,6 +83,18 @@ function getExecutiveSections(): NavSection[] {
   ];
 }
 
+function getGaSections(): NavSection[] {
+  return [
+    {
+      id: "ga-decisions",
+      label: "General Assembly",
+      items: [
+        { label: "IEC Approval Decisions", href: "/ga/elections/iec-approval", icon: "elections" },
+      ],
+    },
+  ];
+}
+
 function getAdministrationSections(): NavSection[] {
   return [
     {
@@ -92,7 +104,6 @@ function getAdministrationSections(): NavSection[] {
         { label: "Election Dashboard", href: "/administration/elections", icon: "elections" },
         { label: "Prepare Election", href: "/administration/elections/preparation", icon: "elections" },
         { label: "IEC Workspace", href: "/administration/elections/iec", icon: "users" },
-        { label: "IEC Approval", href: "/administration/elections/iec-approval", icon: "leadership" },
         { label: "Positions", href: "/administration/elections/positions", icon: "elections" },
         { label: "Candidates", href: "/administration/elections/candidates", icon: "users" },
         { label: "Eligibility", href: "/administration/elections/eligibility", icon: "elections" },
@@ -118,6 +129,9 @@ function getPortalSections(
 
     case "administration":
       return getAdministrationSections();
+
+    case "ga":
+      return getGaSections();
 
     default:
       return [];
