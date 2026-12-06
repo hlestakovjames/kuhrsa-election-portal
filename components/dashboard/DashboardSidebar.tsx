@@ -512,10 +512,10 @@ export default function DashboardSidebar({
 
   const dashboardHome =
     portal === "member"
-      ? "/dashboard"
+      ? "/dashboard/elections"
       : portal === "executive"
-        ? "/executive/dashboard"
-        : "/administration/dashboard";
+        ? "/dashboard/elections"
+        : "/administration/elections";
 
   const handleSectionToggle = (
     sectionId: string,
