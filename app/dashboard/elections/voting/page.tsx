@@ -1,12 +1,10 @@
-import ProtectedDashboard from "@/components/auth/ProtectedDashboard";
+import ProtectedPortal from "@/components/auth/ProtectedPortal";
+import MemberElectionsWorkspace from "@/components/member/MemberElectionsWorkspace";
 
 export default function ElectionVotingPage() {
   return (
-    <ProtectedDashboard
-      portal="member"
-      title="Voting"
-      description="Review your voting status and election instructions."
-      memberView="elections-voting"
-    />
+    <ProtectedPortal portal="member">
+      <MemberElectionsWorkspace view="voting" />
+    </ProtectedPortal>
   );
 }
