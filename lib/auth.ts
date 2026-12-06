@@ -1,7 +1,8 @@
 export type PortalType =
   | "member"
   | "executive"
-  | "administration";
+  | "administration"
+  | "ga";
 
 export type AuthUser = {
   id: string;
@@ -207,6 +208,14 @@ export function canAccessPortal(
         roles.has("EXECUTIVE")
       );
 
+    case "ga":
+      return (
+        user.isSystemOwner ||
+        (!roles.has("ADMINISTRATOR") &&
+          !roles.has("SUPER_ADMINISTRATOR") &&
+          roles.has("GENERAL_ASSEMBLY_DECISION_AUTHORITY"))
+      );
+
     case "administration":
       return (
         user.isSystemOwner ||
@@ -239,7 +248,7 @@ export function getLandingPath(
     return "/administration/elections";
   }
 
-  if (roles.has("EXECUTIVE")) {
+  if (roles.has("GENERAL_ASSEMBLY_DECISION_AUTHORITY") && !roles.has("ADMINISTRATOR") && !roles.has("SUPER_ADMINISTRATOR")) {\n    return "/ga/elections/iec-approval";\n  }\n\n  if (roles.has("EXECUTIVE")) {
     return "/dashboard/elections";
   }
 
