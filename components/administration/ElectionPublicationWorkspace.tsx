@@ -97,6 +97,11 @@ export default function ElectionPublicationWorkspace() {
     }
     let active = true;
     setLoadingPublication(true);
+    setPublication(null);
+    setDraft(emptyDraft);
+    setDirty(false);
+    setApprovalReference("");
+    setApprovalDate("");
     setError("");
     setSuccess("");
     electionsApi.getCyclePublication(cycleId)
