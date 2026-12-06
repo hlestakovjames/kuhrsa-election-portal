@@ -53,3 +53,8 @@ No client secret, database URL, signing key, or access token belongs in a `NEXT_
 - The candidate application and petition screens depend on backend eligibility, deadlines and permission checks.
 - No electronic ballot is cast or stored by the current frontend. Remote voting and remotely supervised assistance remain unavailable until ballot secrecy, identity/ballot separation, replay prevention, exactly-once vote handling and independent verification are complete.
 - Preparation and publication previews do not create official election records or publish notices.
+
+
+### Student electoral entitlement administration
+
+The administration Eligibility workspace now provides a member-number lookup and an evidence-backed decision interface for student electoral entitlement. Authorised administrators can record either a verified entitlement or confirmation that the four-year student entitlement limit has been reached. The central backend validates permissions and transitions; this screen cannot edit voter-roll snapshots, bypass active-membership requirements, or enable voting.
