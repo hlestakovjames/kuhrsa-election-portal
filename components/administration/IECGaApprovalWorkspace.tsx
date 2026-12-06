@@ -51,15 +51,13 @@ export default function IECGaApprovalWorkspace() {
         setPending((current) => current.filter((item) => item.id !== selected.id));
         setCommissionId(""); setCommissionerId("");
         setMessage("All seven nominees have received individual GA approval. The IEC is now active and Commissioner access has been assigned to the seven approved member accounts.");
-      } else if (result.commission.status === "SETUP") {
-        setPending((current) => current.filter((item) => item.id !== selected.id));
-        setCommissionId(""); setCommissionerId("");
-        setMessage("This nominee was rejected. The IEC submission has returned to technical setup; the full seven-person roster must be replaced and resubmitted before GA consideration resumes.");
       } else {
         setPending((current) => current.map((item) => item.id === selected.id ? result.commission : item));
         const nextUndecided = result.commission.commissioners.find((item) => item.status === "PROPOSED");
         setCommissionerId(nextUndecided?.id ?? "");
-        setMessage("The individual GA decision has been recorded. " + result.approvedCount + " of 7 nominees are now approved.");
+        setMessage(decision === "REJECTED"
+          ? "The rejection has been recorded for this nominee. The IEC remains pending; an Administrator may replace this nominee with another verified member account before GA consideration continues."
+          : "The individual GA approval has been recorded. " + result.approvedCount + " of 7 nominees are now approved.");
       }
       setResolutionReference(""); setDecisionDate(""); setReason(""); setDecision("APPROVED");
     } catch (cause) {
@@ -112,6 +110,7 @@ export default function IECGaApprovalWorkspace() {
                         <div className="flex items-center justify-between gap-2"><span className="text-xs font-black text-black/45">Nominee {index + 1}</span><span className={"rounded-full px-2 py-1 text-[10px] font-bold " + (person.status === "APPROVED" ? "bg-emerald-50 text-emerald-700" : person.status === "REJECTED" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{person.status}</span></div>
                         <p className="mt-2 text-sm font-semibold text-[#0B2633]">{person.fullName}</p>
                         <p className="mt-1 text-xs text-black/45">{person.memberNumber}</p>
+                        {person.status === "REJECTED" && <p className="mt-1 text-[10px] text-red-700">Reason: {person.gaDecisionReason || "Not supplied"} · Awaiting replacement by Administrator</p>}
                         {person.status === "APPROVED" && <p className="mt-1 text-[10px] text-emerald-700">Resolution: {person.gaDecisionReference}</p>}
                       </button>
                     ))}
@@ -140,7 +139,7 @@ export default function IECGaApprovalWorkspace() {
                     <button type="button" onClick={recordDecision} disabled={!resolutionReference.trim() || !decisionDate || (decision === "REJECTED" && !reason.trim()) || saving} className="mt-5 rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Recording individual decision…" : decision === "APPROVED" ? "Record approval for this nominee" : "Record rejection for this nominee"}</button>
                   </div>
                 ) : (
-                  <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">All currently listed nominees have been decided. The backend will activate the IEC only when the seven individual decisions are approvals.</p>
+                  <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">No undecided nominees remain. Any rejected nominee must first be replaced by an Administrator with a verified active member account. The IEC becomes active only after all seven current nominees are individually approved.</p>
                 )}
               </>
             )}
