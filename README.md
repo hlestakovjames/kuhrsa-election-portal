@@ -8,6 +8,10 @@ Intended Vercel deployment: https://kuhrsa-election-portal.vercel.app/
 
 The address is the configured deployment target; it is not proof that a deployment is live or that authentication is connected.
 
+## Vercel deployment policy
+
+Only the `main` branch is enabled for Git-triggered Vercel deployments. All other branches, including AI work branches, feature branches, bug-fix branches, and pull-request branches, are excluded by `vercel.json`. GitHub pull requests and CI checks remain available; they do not require Vercel preview deployments. A merge to `main` makes the resulting commit eligible for the production deployment. See [the deployment policy](docs/deployment-policy.md).
+
 ## Brand identity
 
 This application reuses the official KUHRSA visual system and palette: cyan `#2BB9EC`, deep blue `#168DB8`, magenta `#F700BA`, deep magenta `#CE26A4`, light cyan `#BFF2F8`, light pink `#F9B6F2`, and ink `#0B2633`. The official KUHRSA logo is reused without alteration.
@@ -32,7 +36,7 @@ The application currently reads one environment variable:
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API. Current intended value: `https://kuhrsa-backend.vercel.app`. Do not set this to the Election Portal's Vercel URL. |
 
-Copy `.env.example` to `.env.local` for local development and the template already contains the current backend API base URL. In Vercel, add the same variable under **Project → Settings → Environment Variables**, for the Preview and Production environments as appropriate, then redeploy.
+Copy `.env.example` to `.env.local` for local development and the template already contains the current backend API base URL. In Vercel, configure the variable for the Production environment. Git-triggered deployments from non-`main` branches are disabled by the repository deployment policy.
 
 The repository template sets the intended API base URL to `https://kuhrsa-backend.vercel.app`; the Vercel project's environment settings still need to be configured separately. The API must permit requests from `https://kuhrsa-election-portal.vercel.app` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
 
