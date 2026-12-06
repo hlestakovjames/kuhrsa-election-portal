@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { electionsApi } from "@/lib/elections-api";
 
 type Entitlement = {
@@ -27,7 +27,7 @@ export default function StudentEntitlementWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  async function lookup(event: React.FormEvent<HTMLFormElement>) {
+  async function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!memberNumber.trim()) return;
     setLoading(true);
