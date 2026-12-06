@@ -60,7 +60,8 @@ export type AuthUser = {
   dashboards?: Array<
     "member" |
     "executive" |
-    "administration"
+    "administration" |
+    "ga"
   >;
 };
 
