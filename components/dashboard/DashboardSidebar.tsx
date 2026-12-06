@@ -69,7 +69,7 @@ function getExecutiveSections(): NavSection[] {
       id: "elections",
       label: "Election Oversight",
       items: [
-        { label: "Election Overview", href: "/executive/dashboard", icon: "elections" },
+        { label: "Election Overview", href: "/dashboard/elections", icon: "elections" },
       ],
     },
   ];
