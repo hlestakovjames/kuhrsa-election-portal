@@ -1,6 +1,5 @@
-import ProtectedPortal from "@/components/auth/ProtectedPortal";
-import IECGaApprovalWorkspace from "@/components/administration/IECGaApprovalWorkspace";
+import { redirect } from "next/navigation";
 
-export default function IECGaApprovalPage() {
-  return <ProtectedPortal portal="administration"><IECGaApprovalWorkspace /></ProtectedPortal>;
+export default function LegacyIecGaApprovalPage() {
+  redirect("/ga/elections/iec-approval");
 }
