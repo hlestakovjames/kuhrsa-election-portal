@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --kuhrsa-cyan: #2BB9EC;
   --kuhrsa-deep-blue: #168DB8;
   --kuhrsa-magenta: #F700BA;
@@ -8,6 +9,8 @@
   --kuhrsa-light-cyan: #BFF2F8;
   --kuhrsa-light-pink: #F9B6F2;
   --kuhrsa-ink: #0B2633;
+  --kuhrsa-paper: #F3F8FC;
+  --kuhrsa-line: #DCEAF0;
 }
 
 * {
@@ -16,24 +19,31 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--kuhrsa-paper);
 }
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #0B2633;
+  background: var(--kuhrsa-paper);
+  color: var(--kuhrsa-ink);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 a {
+  color: inherit;
   text-decoration: none;
 }
 
 button,
-a {
+a,
+input {
   -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
 }
 
 ::selection {
@@ -44,4 +54,23 @@ a {
 :focus-visible {
   outline: 3px solid var(--kuhrsa-magenta);
   outline-offset: 3px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #A9C4D0 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #A9C4D0;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
