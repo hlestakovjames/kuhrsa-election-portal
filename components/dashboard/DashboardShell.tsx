@@ -10,7 +10,6 @@ import {
 } from "@/lib/auth";
 
 import DashboardSidebar from "./DashboardSidebar";
-import MemberNotificationBell from "./MemberNotificationBell";
 
 type DashboardShellProps = {
   portal: PortalType;
@@ -89,7 +88,10 @@ export default function DashboardShell({
             </div>
 
             <div className="flex items-center gap-3">
-              <MemberNotificationBell portal={portal} />
+              <div className="hidden items-center gap-2 rounded-full border border-[#DCEAF0] bg-[#F5FAFC] px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-[#168DB8] sm:flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#2BB9EC]" />
+                Official KUHRSA Platform
+              </div>
 
               <div className="hidden text-right sm:block">
                 <p className="text-xs font-bold text-[#0B2633]">
