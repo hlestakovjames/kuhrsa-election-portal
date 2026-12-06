@@ -236,7 +236,7 @@ export function getLandingPath(
     roles.has("SUPER_ADMINISTRATOR") ||
     roles.has("ADMINISTRATOR")
   ) {
-    return "/administration/dashboard";
+    return "/administration/elections";
   }
 
   if (roles.has("EXECUTIVE")) {
