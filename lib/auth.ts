@@ -248,7 +248,11 @@ export function getLandingPath(
     return "/administration/elections";
   }
 
-  if (roles.has("GENERAL_ASSEMBLY_DECISION_AUTHORITY") && !roles.has("ADMINISTRATOR") && !roles.has("SUPER_ADMINISTRATOR")) {\n    return "/ga/elections/iec-approval";\n  }\n\n  if (roles.has("EXECUTIVE")) {
+  if (roles.has("GENERAL_ASSEMBLY_DECISION_AUTHORITY") && !roles.has("ADMINISTRATOR") && !roles.has("SUPER_ADMINISTRATOR")) {
+    return "/ga/elections/iec-approval";
+  }
+
+  if (roles.has("EXECUTIVE")) {
     return "/dashboard/elections";
   }
 
