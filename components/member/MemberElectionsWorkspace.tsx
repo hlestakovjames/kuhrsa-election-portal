@@ -165,7 +165,8 @@ export default function MemberElectionsWorkspace({ view }: Props) {
       needsCycles ? electionsApi.openCycles() : Promise.resolve([]),
       needsEligibility ? electionsApi.memberEligibility() : Promise.resolve(null),
       needsApplications ? electionsApi.myApplications() : Promise.resolve([]),
-    ]).then(([cycleResult, eligibilityResult, applicationResult]) => {
+      needsPublications ? electionsApi.memberPublications() : Promise.resolve([]),
+    ]).then(([cycleResult, eligibilityResult, applicationResult, publicationResult]) => {
       if (!active) return;
       if (cycleResult.status === "fulfilled") setCycles(cycleResult.value);
       else setError(cycleResult.reason instanceof Error ? cycleResult.reason.message : "Election cycles could not be loaded.");
@@ -173,6 +174,8 @@ export default function MemberElectionsWorkspace({ view }: Props) {
       else setError((current) => current || (eligibilityResult.reason instanceof Error ? eligibilityResult.reason.message : "Eligibility could not be loaded."));
       if (applicationResult.status === "fulfilled") setApplications(applicationResult.value as Application[]);
       else setError((current) => current || (applicationResult.reason instanceof Error ? applicationResult.reason.message : "Your applications could not be loaded."));
+      if (publicationResult.status === "fulfilled") setPublications(publicationResult.value);
+      else setError((current) => current || (publicationResult.reason instanceof Error ? publicationResult.reason.message : "Official election notices could not be loaded."));
       setLoading(false);
     });
     return () => { active = false; };
