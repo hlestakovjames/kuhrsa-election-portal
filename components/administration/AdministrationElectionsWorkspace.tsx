@@ -8,13 +8,10 @@ import IECTallyPetitionsWorkspace from "@/components/administration/IECTallyPeti
 import IECCandidateReviewWorkspace from "@/components/administration/IECCandidateReviewWorkspace";
 import IECGaApprovalWorkspace from "@/components/administration/IECGaApprovalWorkspace";
 import StudentEntitlementWorkspace from "@/components/administration/StudentEntitlementWorkspace";
-import IECCandidateReviewWorkspace from "@/components/administration/IECCandidateReviewWorkspace";
-import IECGaApprovalWorkspace from "@/components/administration/IECGaApprovalWorkspace";
-import StudentEntitlementWorkspace from "@/components/administration/StudentEntitlementWorkspace";
 import { electionsApi, type ElectionCycle } from "@/lib/elections-api";
 
 type ElectionsView =
-  | "dashboard" | "elections" | "positions" | "candidates" | "eligibility"
+  | "dashboard" | "elections" | "positions" | "iec-approval" | "candidates" | "eligibility"
   | "voters" | "voting" | "results" | "reports" | "audit";
 type Props = { view: ElectionsView };
 
