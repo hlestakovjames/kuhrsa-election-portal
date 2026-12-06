@@ -17,6 +17,8 @@ export default function IECSetupPreview() {
   const [invitationReference, setInvitationReference] = useState("");
   const [invitationDate, setInvitationDate] = useState("");
   const [memberNumbers, setMemberNumbers] = useState(Array.from({ length: 7 }, () => ""));
+  const [replacementNumbers, setReplacementNumbers] = useState<Record<string, string>>({});
+  const [replacingId, setReplacingId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -89,6 +91,21 @@ export default function IECSetupPreview() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Commissioner nominations could not be saved.");
     } finally { setSaving(false); }
+  }
+
+  async function replaceRejected(commissionerId: string) {
+    const memberNumber = replacementNumbers[commissionerId]?.trim();
+    if (!commission || !memberNumber || replacingId) return;
+    setReplacingId(commissionerId); setError(""); setMessage("");
+    try {
+      const updated = await electionsApi.replaceRejectedCommissioner(commission.id, commissionerId, memberNumber);
+      setCommission(updated);
+      setCycles((current) => current.map((item) => item.id === cycleId ? { ...item, commission: updated } : item));
+      setReplacementNumbers((current) => ({ ...current, [commissionerId]: "" }));
+      setMessage("The rejected nominee has been replaced with a verified active member account. The IEC remains pending GA consideration for the replacement nominee.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The rejected nominee could not be replaced.");
+    } finally { setReplacingId(""); }
   }
 
   async function submitForGa() {
@@ -185,7 +202,13 @@ export default function IECSetupPreview() {
                           <p className="mt-3 text-sm font-semibold text-[#0B2633]">{record?.fullName ?? "Nominee"} · {record?.memberNumber ?? memberNumber}</p>
                         )}
                         {record && <p className="mt-1 text-xs text-black/45">{record.fullName} · {record.memberNumber}</p>}
-                        {record?.status === "REJECTED" && <p className="mt-2 text-xs leading-5 text-red-700">GA decision: {record.gaDecisionReason || "Rejected"}. Replace the complete seven-person roster before resubmitting.</p>}
+                        {record?.status === "REJECTED" && (
+                          <div className="mt-3 rounded-xl bg-red-50 p-3">
+                            <p className="text-xs leading-5 text-red-800">GA rejection: {record.gaDecisionReason || "Reason recorded in the GA decision log"}. Replace this nominee individually; the other six decisions remain intact.</p>
+                            <input value={replacementNumbers[record.id] ?? ""} onChange={(event) => setReplacementNumbers((current) => ({ ...current, [record.id]: event.target.value }))} placeholder="Replacement KUHRSA member number" className="mt-3 w-full rounded-lg border border-red-200 bg-white px-3 py-2.5 text-sm" />
+                            <button type="button" onClick={() => replaceRejected(record.id)} disabled={!replacementNumbers[record.id]?.trim() || replacingId === record.id || commission.status !== "AWAITING_GA_APPROVAL"} className="mt-2 rounded-lg bg-[#0B2633] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{replacingId === record.id ? "Verifying replacement…" : "Replace rejected nominee"}</button>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
