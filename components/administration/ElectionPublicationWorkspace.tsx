@@ -70,6 +70,7 @@ export default function ElectionPublicationWorkspace() {
   const [loadingCycles, setLoadingCycles] = useState(true);
   const [loadingPublication, setLoadingPublication] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [error, setError] = useState("");
@@ -102,6 +103,7 @@ export default function ElectionPublicationWorkspace() {
       .then((record) => {
         if (!active) return;
         setPublication(record);
+        setDirty(false);
         if (record) {
           setDraft({
             headline: record.headline,
@@ -137,6 +139,7 @@ export default function ElectionPublicationWorkspace() {
   );
   const update = (key: keyof PublicationDraft, value: string) => {
     setDraft((current) => ({ ...current, [key]: value }));
+    setDirty(true);
     setSuccess("");
   };
   const payload = () => ({
@@ -161,6 +164,7 @@ export default function ElectionPublicationWorkspace() {
         ? await electionsApi.updateCyclePublication(publication.id, payload())
         : await electionsApi.createCyclePublication(cycleId, payload());
       setPublication(saved);
+      setDirty(false);
       setSuccess("The election notice has been saved as a draft. It is not visible to members.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The election notice could not be saved.");
@@ -172,7 +176,7 @@ export default function ElectionPublicationWorkspace() {
   async function publish() {
     setError("");
     setSuccess("");
-    if (!publication || publication.status !== "DRAFT" || !approvalReference.trim() || !approvalDate || publishing) return;
+    if (!publication || publication.status !== "DRAFT" || dirty || !approvalReference.trim() || !approvalDate || publishing) return;
     setPublishing(true);
     try {
       const saved = await electionsApi.publishCyclePublication(publication.id, {
@@ -289,10 +293,11 @@ export default function ElectionPublicationWorkspace() {
                     <Field label="Notice publication approval reference" value={approvalReference} onChange={setApprovalReference} placeholder="Approved resolution / authority reference" />
                     <Field label="Approval date" value={approvalDate} onChange={setApprovalDate} type="date" />
                   </div>
-                  <button type="button" onClick={publish} disabled={!approvalReference.trim() || !approvalDate || publishing} className="mt-5 rounded-xl bg-[#168DB8] px-5 py-3 text-sm font-bold text-white hover:bg-[#11799D] disabled:cursor-not-allowed disabled:opacity-40">
+                  <button type="button" onClick={publish} disabled={!approvalReference.trim() || !approvalDate || dirty || publishing} className="mt-5 rounded-xl bg-[#168DB8] px-5 py-3 text-sm font-bold text-white hover:bg-[#11799D] disabled:cursor-not-allowed disabled:opacity-40">
                     {publishing ? "Publishing notice…" : "Publish official notice"}
                   </button>
                   <p className="mt-3 text-xs leading-5 text-black/45">If the visibility date is in the future, the notice is scheduled and will only appear in the member feed on that date.</p>
+                  {dirty && <p className="mt-2 text-xs font-semibold text-amber-800">You have unsaved changes. Save the draft before publishing.</p>}
                 </section>
               )}
 
