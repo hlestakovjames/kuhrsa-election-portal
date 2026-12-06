@@ -89,7 +89,7 @@ function getGaSections(): NavSection[] {
       id: "ga-decisions",
       label: "General Assembly",
       items: [
-        { label: "IEC Approval Decisions", href: "/ga/elections/iec-approval", icon: "leadership" },
+        { label: "IEC Approval Decisions", href: "/ga/elections/iec-approval", icon: "elections" },
       ],
     },
   ];
