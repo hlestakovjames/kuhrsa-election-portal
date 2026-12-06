@@ -35,8 +35,6 @@ function IECWorkspace() {
         <div className="rounded-2xl border border-black/[0.06] bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-black/40">Approval authority</p><p className="mt-2 text-xl font-black text-[#0B2633]">General Assembly</p><p className="mt-1 text-xs text-black/45">Commissioners assume office only after approval</p></div>
       </div>
 
-      <div className="flex flex-wrap gap-3"><Link href="/administration/elections/iec-approval" className="rounded-xl border border-[#168DB8]/30 bg-white px-4 py-3 text-sm font-bold text-[#0B2633] hover:bg-[#F8FBFC]">Open separate GA approval workspace</Link></div>
-
       <IECSetupPreview />
 
       <ElectionLifecycleOverview />
