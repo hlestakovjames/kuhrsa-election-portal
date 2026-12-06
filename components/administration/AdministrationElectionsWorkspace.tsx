@@ -65,7 +65,6 @@ function CycleList({ cycles, loading, error }: { cycles: ElectionCycle[]; loadin
               <p className="text-[10px] font-black uppercase tracking-[0.12em] text-[#CE26A4]">{cycle.code}</p>
               <h2 className="mt-1 text-lg font-black text-[#0B2633]">{cycle.title}</h2>
               {cycle.description && <p className="mt-2 max-w-2xl text-sm leading-5 text-black/50">{cycle.description}</p>}
-              <p className="mt-2 text-xs text-black/45">IEC status: {cycle.commission?.status ?? "Not established"}</p>
             </div>
             <span className="rounded-full bg-black/[0.05] px-3 py-1 text-xs font-bold text-black/60">{cycle.status.replaceAll("_", " ")}</span>
           </div>
@@ -89,14 +88,14 @@ function CycleList({ cycles, loading, error }: { cycles: ElectionCycle[]; loadin
 
 function DashboardView() {
   const { cycles, loading, error } = useElectionCycles();
-  const activeCommissions = cycles.filter((cycle) => cycle.commission?.status === "ACTIVE").length;
+  const draftCycles = cycles.filter((cycle) => cycle.status === "DRAFT").length;
 
   return (
     <div className="space-y-6">
       <Header title="Elections Dashboard" description="Manage official election-cycle records. Draft cycles are saved in the KUHRSA Elections service and remain separate from election authorisation, publication and voting activation." />
       <section className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Election Cycles" value={loading ? "—" : String(cycles.length)} />
-        <StatCard label="Active Electoral Commissions" value={loading ? "—" : String(activeCommissions)} />
+        <StatCard label="Draft Cycles" value={loading ? "—" : String(draftCycles)} />
       </section>
       <section className="space-y-4">
         <div>
