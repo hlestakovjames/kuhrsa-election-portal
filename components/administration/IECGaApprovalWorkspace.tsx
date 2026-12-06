@@ -76,7 +76,16 @@ export default function IECGaApprovalWorkspace() {
       <section className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_8px_30px_rgba(11,38,51,0.04)] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="text-lg font-black text-[#0B2633]">Pending IEC submissions</h2><p className="mt-1 text-sm text-black/50">Only submissions awaiting individual GA decisions appear here.</p></div>
-          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">{loading ? "Loading…" : pending.length + " pending"}</span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">{loading ? "Loading…" : pending.length + " pending"}</span>
+            <button type="button" disabled={loading} onClick={() => {
+              setLoading(true); setError("");
+              electionsApi.listPendingGaApproval()
+                .then((items) => setPending(items))
+                .catch((cause) => setError(cause instanceof Error ? cause.message : "Pending IEC submissions could not be refreshed."))
+                .finally(() => setLoading(false));
+            }} className="rounded-xl border border-black/10 px-3 py-2 text-xs font-bold text-[#0B2633] disabled:opacity-40">Refresh</button>
+          </div>
         </div>
 
         {loading && <p className="mt-5 text-sm text-black/50">Loading submitted IEC workspaces…</p>}
