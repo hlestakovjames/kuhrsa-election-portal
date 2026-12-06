@@ -30,10 +30,26 @@ The application currently reads one environment variable:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API, Use `https://kuhrsa-backend.vercel.app`. Do not set this to the Election Portal's Vercel URL. |
+| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API. Current intended value: `https://kuhrsa-backend.vercel.app`. Do not set this to the Election Portal's Vercel URL. |
 
 Copy `.env.example` to `.env.local` for local development and the template already contains the current backend API base URL. In Vercel, add the same variable under **Project → Settings → Environment Variables**, for the Preview and Production environments as appropriate, then redeploy.
 
-The configured API base URL is `https://kuhrsa-backend.vercel.app`. The API must permit requests from `https://kuhrsa-election-portal.vercel.app` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
+The repository template sets the intended API base URL to `https://kuhrsa-backend.vercel.app`; the Vercel project's environment settings still need to be configured separately. The API must permit requests from `https://kuhrsa-election-portal.vercel.app` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
 
 No client secret, database URL, signing key, or access token belongs in a `NEXT_PUBLIC_*` variable. Do not commit `.env.local` or real secrets.
+
+
+## Frontend workspace map
+
+- **Member workspace:** election overview, eligibility, candidate application, submitted applications, voting access information, petitions, and the IEC internal leadership workspace.
+- **Election administration:** election dashboard, preparation and publication previews, IEC setup, GA approval evidence, candidate review, positions, eligibility, and election records.
+- **Shared identity:** the application signs in through KUHRSA's central authentication API. It does not maintain a separate member account database.
+- **Role boundaries:** navigation is tailored to the signed-in workspace. The backend must enforce every permission and decision; hiding a menu item is not an authorization control.
+
+## Current frontend limitations
+
+- Candidate applications and petitions call the corresponding Elections API endpoints; they are not local mock submissions.
+- IEC, candidate review, GA approval, voter-roll, tally and lifecycle screens are frontend clients for the central Elections API. They must not be treated as operational until the Elections module is integrated into the backend main deployment.
+- The candidate application and petition screens depend on backend eligibility, deadlines and permission checks.
+- No electronic ballot is cast or stored by the current frontend. Remote voting and remotely supervised assistance remain unavailable until ballot secrecy, identity/ballot separation, replay prevention, exactly-once vote handling and independent verification are complete.
+- Preparation and publication previews do not create official election records or publish notices.
