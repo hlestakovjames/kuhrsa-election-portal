@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { electionsApi, type ElectionCycle, type ElectoralCommission } from "@/lib/elections-api";
 
 function formatDate(value?: string | null) {
@@ -39,13 +39,13 @@ export default function IECSetupPreview() {
     return () => { active = false; };
   }, []);
 
-  function loadCycleCommission(cycle: ElectionCycle) {
+  const loadCycleCommission = useCallback((cycle: ElectionCycle) => {
     const existing = cycle.commission ?? null;
     setCommission(existing);
     setInvitationReference(existing?.invitationReference ?? "");
     setInvitationDate(existing?.invitationDate?.slice(0, 10) ?? "");
     setMemberNumbers(Array.from({ length: 7 }, (_, index) => existing?.commissioners[index]?.memberNumber ?? ""));
-  }
+  }, []);
 
   const selectedCycle = useMemo(() => cycles.find((item) => item.id === cycleId) ?? null, [cycles, cycleId]);
   const editable = !commission || commission.status === "SETUP";
