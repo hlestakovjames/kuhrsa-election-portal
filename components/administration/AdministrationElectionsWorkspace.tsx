@@ -8,6 +8,9 @@ import IECTallyPetitionsWorkspace from "@/components/administration/IECTallyPeti
 import IECCandidateReviewWorkspace from "@/components/administration/IECCandidateReviewWorkspace";
 import IECGaApprovalWorkspace from "@/components/administration/IECGaApprovalWorkspace";
 import StudentEntitlementWorkspace from "@/components/administration/StudentEntitlementWorkspace";
+import IECCandidateReviewWorkspace from "@/components/administration/IECCandidateReviewWorkspace";
+import IECGaApprovalWorkspace from "@/components/administration/IECGaApprovalWorkspace";
+import StudentEntitlementWorkspace from "@/components/administration/StudentEntitlementWorkspace";
 import { electionsApi, type ElectionCycle } from "@/lib/elections-api";
 
 type ElectionsView =
@@ -140,11 +143,11 @@ function PositionsView() {
 }
 
 function CandidatesView() {
-  return <NotIntegrated title="Candidates" description="Candidate review is available through the dedicated IEC Candidate Review workspace. This legacy overview is not used to display synthetic candidate records." />;
+  return <IECCandidateReviewWorkspace />;
 }
 
 function EligibilityView() {
-  return <NotIntegrated title="Eligibility" description="Candidate and voter eligibility are evaluated by the backend at application review and voter-roll freeze. This page does not configure or invent eligibility decisions." />;
+  return <StudentEntitlementWorkspace />;
 }
 
 function ReportsView() {
@@ -158,7 +161,8 @@ function AuditView() {
 export default function AdministrationElectionsWorkspace({ view }: Props) {
   switch (view) {
     case "elections": return <ElectionsView />;
-    case "positions": return <PositionsView />;\n    case "iec-approval": return <IECGaApprovalWorkspace />;
+    case "positions": return <PositionsView />;
+    case "iec-approval": return <IECGaApprovalWorkspace />;
     case "candidates": return <CandidatesView />;
     case "eligibility": return <EligibilityView />;
     case "voters": return <IECVoterRollWorkspace />;
