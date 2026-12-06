@@ -60,7 +60,7 @@ export type ElectoralCommissioner = {
   office?: string | null;
 };
 export type ElectoralCommission = {
-  id: string; electionCycleId: string; status: "SETUP" | "AWAITING_GA_APPROVAL" | "ACTIVE";
+  id: string; electionCycleId: string; status: "SETUP" | "AWAITING_GA_APPROVAL" | "ACTIVE" | "CLOSURE_PENDING" | "CLOSED";
   invitationReference: string; invitationDate: string; createdBy?: string;
   gaApprovalReference?: string | null; gaApprovalDate?: string | null; approvedAt?: string | null;
   commissioners: ElectoralCommissioner[];
