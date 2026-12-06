@@ -17,6 +17,8 @@ type DashboardSidebarProps = {
   onLogout: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
 };
 
 type IconType =
@@ -428,6 +430,8 @@ export default function DashboardSidebar({
   onLogout,
   mobileOpen,
   onCloseMobile,
+  collapsed,
+  onToggleCollapsed,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
 
@@ -543,12 +547,12 @@ export default function DashboardSidebar({
   };
 
   const sidebar = (
-    <aside className="flex h-screen w-[290px] flex-col border-r border-white/10 bg-[#0B2633] text-white">
-      <div className="shrink-0 border-b border-white/10 px-5 py-5">
+    <aside className={`flex h-screen flex-col border-r border-white/10 bg-[#0B2633] text-white transition-[width] duration-300 ${mobileOpen ? "w-[290px]" : collapsed ? "w-[76px]" : "w-[290px]"}`}>
+      <div className={`shrink-0 border-b border-white/10 py-5 ${collapsed && !mobileOpen ? "px-3" : "px-5"}`}>
         <Link
           href={dashboardHome}
           onClick={onCloseMobile}
-          className="flex items-center gap-3"
+          className={`flex items-center ${collapsed && !mobileOpen ? "justify-center" : "gap-3"}`}
         >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm">
             <Image
@@ -561,7 +565,7 @@ export default function DashboardSidebar({
             />
           </div>
 
-          <div className="min-w-0">
+          <div className={collapsed && !mobileOpen ? "hidden" : "min-w-0"}>
             <p className="text-base font-black tracking-tight">
               KUHRSA
             </p>
@@ -573,14 +577,14 @@ export default function DashboardSidebar({
         </Link>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 ${collapsed && !mobileOpen ? "px-2" : "px-3"}`}>
         <nav className="space-y-2">
           {sections.map((section) => {
             if (section.workspace) {
               return (
                 <div
                   key={section.id}
-                  className="px-3 pb-1 pt-5 text-[10px] font-black uppercase tracking-[0.16em] text-[#61C7E9]"
+                  className={collapsed && !mobileOpen ? "sr-only" : "px-3 pb-1 pt-5 text-[10px] font-black uppercase tracking-[0.16em] text-[#61C7E9]"}
                 >
                   {section.label}
                 </div>
@@ -607,7 +611,7 @@ export default function DashboardSidebar({
                       section.id,
                     )
                   }
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left transition ${
+                  className={`flex w-full items-center justify-between rounded-xl py-3 text-left transition ${collapsed && !mobileOpen ? "justify-center px-2" : "gap-3 px-3"} ${
                     sectionActive
                       ? "bg-white/[0.07] text-white"
                       : "text-white/60 hover:bg-white/[0.05] hover:text-white"
@@ -623,13 +627,13 @@ export default function DashboardSidebar({
                       }`}
                     />
 
-                    <span className="truncate text-[11px] font-black uppercase tracking-[0.12em]">
+                    <span className={collapsed && !mobileOpen ? "hidden" : "truncate text-[11px] font-black uppercase tracking-[0.12em]"}>
                       {section.label}
                     </span>
                   </span>
 
                   <svg
-                    className={`h-4 w-4 shrink-0 text-white/35 transition-transform ${
+                    className={`${collapsed && !mobileOpen ? "hidden" : "h-4 w-4 shrink-0 text-white/35 transition-transform"} ${
                       sectionOpen
                         ? "rotate-180"
                         : ""
@@ -646,13 +650,13 @@ export default function DashboardSidebar({
 
                 <div
                   className={`grid transition-all duration-200 ${
-                    sectionOpen
+                    (sectionOpen || (collapsed && !mobileOpen))
                       ? "grid-rows-[1fr] opacity-100"
                       : "grid-rows-[0fr] opacity-0"
                   }`}
                 >
                   <div className="min-h-0 overflow-hidden">
-                    <div className="ml-3 mt-1 space-y-1 border-l border-white/10 pl-2">
+                    <div className={collapsed && !mobileOpen ? "mt-1 space-y-2" : "ml-3 mt-1 space-y-1 border-l border-white/10 pl-2"}>
                       {section.items.map(
                         (item) => {
                           const active =
@@ -670,7 +674,9 @@ export default function DashboardSidebar({
                                   section.id,
                                 )
                               }
-                              className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                              title={collapsed && !mobileOpen ? item.label : undefined}
+                              aria-label={collapsed && !mobileOpen ? item.label : undefined}
+                              className={`group flex items-center rounded-lg ${collapsed && !mobileOpen ? "justify-center px-2" : "gap-3 px-3"} py-2.5 text-sm font-semibold transition ${
                                 active
                                   ? "bg-[#168DB8] text-white shadow-lg shadow-[#168DB8]/20"
                                   : "text-white/55 hover:bg-white/[0.05] hover:text-white"
@@ -680,11 +686,11 @@ export default function DashboardSidebar({
                                 type={item.icon}
                               />
 
-                              <span className="min-w-0 flex-1 truncate">
+                              <span className={collapsed && !mobileOpen ? "hidden" : "min-w-0 flex-1 truncate"}>
                                 {item.label}
                               </span>
 
-                              {active && (
+                              {active && !(collapsed && !mobileOpen) && (
                                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
                               )}
                             </Link>
@@ -700,13 +706,17 @@ export default function DashboardSidebar({
         </nav>
       </div>
 
-      <div className="shrink-0 border-t border-white/10 p-4">
-        <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/[0.05] p-3">
+      <div className={`shrink-0 border-t border-white/10 ${collapsed && !mobileOpen ? "p-2" : "p-4"}`}>
+        <button type="button" onClick={onToggleCollapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={`mb-3 hidden h-10 w-full items-center rounded-xl text-white/70 transition hover:bg-white/[0.07] hover:text-white lg:flex ${collapsed ? "justify-center" : "justify-between px-3"}`}>
+          {!collapsed && <span className="text-[10px] font-black uppercase tracking-[0.14em]">Collapse menu</span>}
+          <span aria-hidden="true">{collapsed ? "›" : "‹"}</span>
+        </button>
+        <div className={`mb-3 flex items-center gap-3 rounded-xl bg-white/[0.05] ${collapsed && !mobileOpen ? "justify-center p-2" : "p-3"}`}>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-black text-[#0B2633]">
             {initials}
           </div>
 
-          <div className="min-w-0">
+          <div className={collapsed && !mobileOpen ? "hidden" : "min-w-0"}>
             <p className="truncate text-xs font-bold text-white">
               {user.email}
             </p>
@@ -727,7 +737,7 @@ export default function DashboardSidebar({
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white/55 transition hover:bg-white/[0.06] hover:text-white"
+          className={`flex w-full items-center rounded-xl py-3 text-sm font-semibold text-white/55 transition hover:bg-white/[0.06] hover:text-white ${collapsed && !mobileOpen ? "justify-center px-2" : "gap-3 px-3"}`}
         >
           <svg
             className="h-[18px] w-[18px]"
@@ -742,7 +752,7 @@ export default function DashboardSidebar({
             <path d="M21 5v14a2 2 0 0 1-2 2h-5" />
           </svg>
 
-          Sign Out
+          {!(collapsed && !mobileOpen) && "Sign Out"}
         </button>
       </div>
     </aside>
