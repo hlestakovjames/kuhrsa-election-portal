@@ -59,6 +59,7 @@ function getMemberSections(): NavSection[] {
       label: "Member Elections",
       items: [
         { label: "Election Overview", href: "/dashboard/elections", icon: "elections" },
+        { label: "Official Election Notices", href: "/dashboard/elections/information", icon: "content" },
         { label: "My Eligibility", href: "/dashboard/elections/eligibility", icon: "elections" },
         { label: "Candidate Application", href: "/dashboard/elections/apply", icon: "elections" },
         { label: "My Applications", href: "/dashboard/elections/applications", icon: "users" },
@@ -99,7 +100,7 @@ function getAdministrationSections(): NavSection[] {
         { label: "Voting Controls", href: "/administration/elections/voting", icon: "elections" },
         { label: "Results & Petitions", href: "/administration/elections/results", icon: "reports" },
         { label: "Election Records", href: "/administration/elections/all", icon: "reports" },
-        { label: "Publication Preview", href: "/administration/elections/publication", icon: "content" },
+        { label: "Notice Publication", href: "/administration/elections/publication", icon: "content" },
       ],
     },
   ];

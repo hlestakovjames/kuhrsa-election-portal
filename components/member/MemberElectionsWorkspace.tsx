@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { electionsApi } from "@/lib/elections-api";
+import { electionsApi, type ElectionPublication } from "@/lib/elections-api";
 import MemberVotingAccessPanel from "@/components/member/MemberVotingAccessPanel";
 
 type ElectionsView =
@@ -84,10 +84,71 @@ function CycleList({ cycles, loading }: { cycles: OpenCycle[]; loading: boolean 
   );
 }
 
+
+function PublishedNoticeList({ publications, loading }: { publications: ElectionPublication[]; loading: boolean }) {
+  if (loading) return <Notice>Loading official election notices…</Notice>;
+  if (publications.length === 0) return <Notice>There are no currently published election notices.</Notice>;
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-xl font-black text-[#0B2633]">Official election notices</h2>
+        <p className="mt-1 text-sm text-black/50">Notices published by KUHRSA administration for member information.</p>
+      </div>
+      {publications.map((notice) => (
+        <article key={notice.id} className="rounded-2xl border border-black/[0.06] bg-white p-6">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#168DB8]">
+            {notice.electionCycle?.code ?? "KUHRSA Election"}
+          </p>
+          <h2 className="mt-2 text-xl font-black text-[#0B2633]">{notice.headline}</h2>
+          <p className="mt-2 text-sm leading-6 text-black/60">{notice.summary}</p>
+          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-black/65">{notice.details}</p>
+          {notice.electionCycle && (
+            <div className="mt-5 rounded-xl bg-[#F8FBFC] p-4">
+              <h3 className="text-sm font-black text-[#0B2633]">Official election timetable</h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {[
+                  ["Nominations open", notice.electionCycle.nominationsOpenAt],
+                  ["Nominations close", notice.electionCycle.nominationsCloseAt],
+                  ["Campaign starts", notice.electionCycle.campaignStartsAt],
+                  ["Campaign ends", notice.electionCycle.campaignEndsAt],
+                  ["Voting opens", notice.electionCycle.votingStartsAt],
+                  ["Voting closes", notice.electionCycle.votingEndsAt],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-black/35">{label}</p>
+                    <p className="mt-1 text-sm font-semibold text-[#0B2633]">{formatInstitutionalDate(value)}</p>
+                  </div>
+                ))}
+              </div>
+              {notice.timetable && <p className="mt-4 whitespace-pre-wrap border-t border-black/[0.06] pt-3 text-sm leading-6 text-black/60">{notice.timetable}</p>}
+            </div>
+          )}
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-black/[0.06] p-4">
+              <h3 className="text-sm font-black text-[#0B2633]">Nomination and application guidance</h3>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-black/60">{notice.nominationGuidance}</p>
+            </div>
+            <div className="rounded-xl border border-black/[0.06] p-4">
+              <h3 className="text-sm font-black text-[#0B2633]">Candidate information</h3>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-black/60">{notice.candidateInformation}</p>
+            </div>
+          </div>
+          <div className="mt-4 rounded-xl border border-black/[0.06] p-4">
+            <h3 className="text-sm font-black text-[#0B2633]">Election enquiries</h3>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-black/60">{notice.helpContact}</p>
+          </div>
+          <p className="mt-4 text-xs text-black/40">Published: {formatInstitutionalDate(notice.publishedAt)}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 export default function MemberElectionsWorkspace({ view }: Props) {
   const [cycles, setCycles] = useState<OpenCycle[]>([]);
   const [eligibility, setEligibility] = useState<Eligibility | null>(null);
   const [applications, setApplications] = useState<Application[]>([]);
+  const [publications, setPublications] = useState<ElectionPublication[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -98,12 +159,14 @@ export default function MemberElectionsWorkspace({ view }: Props) {
     const needsCycles = view === "overview" || view === "active" || view === "information";
     const needsEligibility = view === "overview" || view === "eligibility" || view === "voting";
     const needsApplications = view === "overview" || view === "candidates";
+    const needsPublications = view === "overview" || view === "information";
 
     Promise.allSettled([
       needsCycles ? electionsApi.openCycles() : Promise.resolve([]),
       needsEligibility ? electionsApi.memberEligibility() : Promise.resolve(null),
       needsApplications ? electionsApi.myApplications() : Promise.resolve([]),
-    ]).then(([cycleResult, eligibilityResult, applicationResult]) => {
+      needsPublications ? electionsApi.memberPublications() : Promise.resolve([]),
+    ]).then(([cycleResult, eligibilityResult, applicationResult, publicationResult]) => {
       if (!active) return;
       if (cycleResult.status === "fulfilled") setCycles(cycleResult.value);
       else setError(cycleResult.reason instanceof Error ? cycleResult.reason.message : "Election cycles could not be loaded.");
@@ -111,6 +174,8 @@ export default function MemberElectionsWorkspace({ view }: Props) {
       else setError((current) => current || (eligibilityResult.reason instanceof Error ? eligibilityResult.reason.message : "Eligibility could not be loaded."));
       if (applicationResult.status === "fulfilled") setApplications(applicationResult.value as Application[]);
       else setError((current) => current || (applicationResult.reason instanceof Error ? applicationResult.reason.message : "Your applications could not be loaded."));
+      if (publicationResult.status === "fulfilled") setPublications(publicationResult.value);
+      else setError((current) => current || (publicationResult.reason instanceof Error ? publicationResult.reason.message : "Official election notices could not be loaded."));
       setLoading(false);
     });
     return () => { active = false; };
@@ -147,6 +212,7 @@ export default function MemberElectionsWorkspace({ view }: Props) {
               </div>
             </section>
           )}
+          {(view === "overview" || view === "information") && <PublishedNoticeList publications={publications} loading={loading} />}
           <CycleList cycles={cycles} loading={loading} />
           {view === "overview" && (
             <div className="flex flex-wrap gap-3">
