@@ -5,6 +5,9 @@ import Link from "next/link";
 import IECVoterRollWorkspace from "@/components/administration/IECVoterRollWorkspace";
 import IECVotingControlWorkspace from "@/components/administration/IECVotingControlWorkspace";
 import IECTallyPetitionsWorkspace from "@/components/administration/IECTallyPetitionsWorkspace";
+import IECCandidateReviewWorkspace from "@/components/administration/IECCandidateReviewWorkspace";
+import IECGaApprovalWorkspace from "@/components/administration/IECGaApprovalWorkspace";
+import StudentEntitlementWorkspace from "@/components/administration/StudentEntitlementWorkspace";
 import { electionsApi, type ElectionCycle } from "@/lib/elections-api";
 
 type ElectionsView =
@@ -155,7 +158,7 @@ function AuditView() {
 export default function AdministrationElectionsWorkspace({ view }: Props) {
   switch (view) {
     case "elections": return <ElectionsView />;
-    case "positions": return <PositionsView />;
+    case "positions": return <PositionsView />;\n    case "iec-approval": return <IECGaApprovalWorkspace />;
     case "candidates": return <CandidatesView />;
     case "eligibility": return <EligibilityView />;
     case "voters": return <IECVoterRollWorkspace />;
