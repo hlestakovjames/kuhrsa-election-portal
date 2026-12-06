@@ -52,12 +52,19 @@ export type ElectionPublication = {
     universityApprovalReference?: string; organisationalApprovalReference?: string;
   };
 };
-export type ElectoralCommissioner = { id: string; fullName: string; memberId?: string | null; member?: { memberNumber: string } | null; status: string; office?: string | null };
+export type ElectoralCommissioner = {
+  id: string; fullName: string; memberId: string; memberNumber: string;
+  status: "PROPOSED" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "REMOVED";
+  gaDecisionReference?: string | null; gaDecisionDate?: string | null;
+  gaDecisionReason?: string | null; gaDecidedAt?: string | null; gaDecidedBy?: string | null;
+  office?: string | null;
+};
 export type ElectoralCommission = {
-  id: string; electionCycleId: string; status: string;
-  invitationReference?: string | null; invitationDate?: string | null;
-  gaApprovalReference?: string | null; gaApprovalDate?: string | null;
+  id: string; electionCycleId: string; status: "SETUP" | "AWAITING_GA_APPROVAL" | "ACTIVE";
+  invitationReference: string; invitationDate: string; createdBy?: string;
+  gaApprovalReference?: string | null; gaApprovalDate?: string | null; approvedAt?: string | null;
   commissioners: ElectoralCommissioner[];
+  electionCycle?: { id: string; code: string; title: string; status: string };
 };
 
 export const electionsApi = {
@@ -118,13 +125,21 @@ export const electionsApi = {
   openNominations: (cycleId: string, input: { nominationsOpenAt: string; nominationsCloseAt: string; campaignStartsAt: string; campaignEndsAt: string; votingStartsAt: string; votingEndsAt: string; universityApprovalReference: string; universityApprovalAt: string }) =>
     request<any>(`/elections/cycles/${cycleId}/open-nominations`, { method: "POST", body: JSON.stringify(input) }),
   createCommission: (cycleId: string, input: { invitationReference: string; invitationDate: string }) =>
-    request<ElectoralCommission>(`/elections/cycles/${cycleId}/commission`, { method: "POST", body: JSON.stringify(input) }),
-  replaceCommissioners: (commissionId: string, commissioners: Array<{ fullName: string; memberNumber?: string }>) =>
-    request<ElectoralCommission>(`/elections/commissions/${commissionId}/commissioners`, { method: "POST", body: JSON.stringify({ commissioners }) }),
+    request<ElectoralCommission>("/elections/cycles/" + cycleId + "/commission", { method: "POST", body: JSON.stringify(input) }),
+  replaceCommissioners: (commissionId: string, memberNumbers: string[]) =>
+    request<ElectoralCommission>("/elections/commissions/" + commissionId + "/commissioners", {
+      method: "POST", body: JSON.stringify({ memberNumbers }),
+    }),
   submitForGaApproval: (commissionId: string) =>
-    request<ElectoralCommission>(`/elections/commissions/${commissionId}/submit-for-ga-approval`, { method: "POST", body: "{}" }),
-  recordGaApproval: (commissionId: string, input: { resolutionReference: string; approvalDate: string }) =>
-    request<ElectoralCommission>(`/elections/commissions/${commissionId}/ga-approval`, { method: "POST", body: JSON.stringify(input) }),
+    request<ElectoralCommission>("/elections/commissions/" + commissionId + "/submit-for-ga-approval", { method: "POST", body: "{}" }),
+  listPendingGaApproval: () =>
+    request<ElectoralCommission[]>("/elections/commissions/pending-ga-approval"),
+  recordCommissionerDecision: (commissionId: string, commissionerId: string, input: {
+    decision: "APPROVED" | "REJECTED"; resolutionReference: string; decisionDate: string; reason?: string;
+  }) => request<{ commission: ElectoralCommission; commissioner: ElectoralCommissioner; approvedCount: number }>(
+    "/elections/commissions/" + commissionId + "/commissioners/" + commissionerId + "/ga-decision",
+    { method: "POST", body: JSON.stringify(input) },
+  ),
   memberIecCommissions: () => request<Array<{
     id: string; status: string; electionCycle: { id: string; code: string; title: string; status: string };
     commissioners: Array<{ id: string; fullName: string; memberId: string | null; office: string | null; officeElectedAt: string | null; officeElectionReference: string | null }>;
