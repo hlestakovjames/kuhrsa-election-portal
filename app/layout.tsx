@@ -4,11 +4,20 @@ import PortalSessionProvider from "@/components/auth/PortalSessionProvider";
 
 export const metadata: Metadata = {
   title: {
-    default: "KUHRSA Portal",
-    template: "%s | KUHRSA Portal",
+    default: "KUHRSA Election Portal",
+    template: "%s | KUHRSA Election Portal",
   },
   description:
-    "KUHRSA secure member, executive and management portal.",
+    "The official KUHRSA Election Portal for election information, candidate engagement, election administration and member participation.",
+  applicationName: "KUHRSA Election Portal",
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
   icons: {
     icon: "/images/kuhrsa_logo.jpeg",
     shortcut: "/images/kuhrsa_logo.jpeg",
