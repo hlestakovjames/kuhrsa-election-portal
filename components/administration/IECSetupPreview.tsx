@@ -3,6 +3,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { electionsApi, type ElectionCycle, type ElectoralCommission } from "@/lib/elections-api";
 
+function dateInput(value?: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "Not recorded";
   const date = new Date(value);
@@ -45,7 +56,7 @@ export default function IECSetupPreview() {
     const existing = cycle.commission ?? null;
     setCommission(existing);
     setInvitationReference(existing?.invitationReference ?? "");
-    setInvitationDate(existing?.invitationDate?.slice(0, 10) ?? "");
+    setInvitationDate(dateInput(existing?.invitationDate));
     setMemberNumbers(Array.from({ length: 7 }, (_, index) => existing?.commissioners[index]?.memberNumber ?? ""));
   }, []);
 
