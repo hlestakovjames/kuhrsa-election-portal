@@ -223,7 +223,7 @@ export function getLandingPath(
   user: AuthUser,
 ): string {
   if (user.isSystemOwner) {
-    return "/administration/dashboard";
+    return "/administration/elections";
   }
 
   const roles = new Set(
@@ -240,8 +240,8 @@ export function getLandingPath(
   }
 
   if (roles.has("EXECUTIVE")) {
-    return "/executive/dashboard";
+    return "/dashboard/elections";
   }
 
-  return "/dashboard";
+  return "/dashboard/elections";
 }
