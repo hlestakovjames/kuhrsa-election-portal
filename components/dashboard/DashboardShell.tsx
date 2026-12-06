@@ -34,6 +34,8 @@ export default function DashboardShell({
 
   const [mobileOpen, setMobileOpen] =
     useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] =
+    useState(false);
 
   const handleLogout = onLogout ?? (() => {
     logout();
@@ -50,9 +52,11 @@ export default function DashboardShell({
         onCloseMobile={() =>
           setMobileOpen(false)
         }
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
       />
 
-      <div className="flex h-screen flex-col lg:pl-[290px]">
+      <div className={`flex h-screen flex-col transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-[76px]" : "lg:pl-[290px]"}`}>
         <header className="sticky top-0 z-30 shrink-0 border-b border-black/5 bg-white/95 backdrop-blur">
           <div className="flex h-[72px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
