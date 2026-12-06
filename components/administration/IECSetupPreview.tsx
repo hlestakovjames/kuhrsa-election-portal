@@ -27,7 +27,6 @@ export default function IECSetupPreview() {
   const [apiError, setApiError] = useState("");
   const filledCount = commissioners.filter((name) => name.trim().length > 0).length;
   const canPreview = Boolean(cycle.trim() && invitationReference.trim() && invitationDate && filledCount === 7);
-  const canSave = Boolean(cycle.trim() && invitationReference.trim() && invitationDate && filledCount === 7 && !saving && (!commissionStatus || commissionStatus === "SETUP"));
 
   useEffect(() => {
     let active = true;
@@ -66,32 +65,6 @@ export default function IECSetupPreview() {
   }
 
 
-  async function saveSetup() {
-    if (!canSave) return;
-    setSaving(true); setApiError(""); setApiMessage("");
-    try {
-      let activeCycleId = cycleId;
-      if (!activeCycleId) {
-        const code = `KUHRSA-${cycle.trim().replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toUpperCase()}`;
-        const created = await electionsApi.createCycle({ code, title: `KUHRSA Executive Election ${cycle.trim()}` });
-        activeCycleId = created.id; setCycleId(created.id);
-      }
-      let activeCommissionId = commissionId;
-      if (!activeCommissionId) {
-        const created = await electionsApi.createCommission(activeCycleId, { invitationReference: invitationReference.trim(), invitationDate });
-        activeCommissionId = created.id; setCommissionId(created.id);
-      }
-      const savedCommission = await electionsApi.replaceCommissioners(activeCommissionId, commissioners.map((fullName, index) => ({ fullName: fullName.trim(), memberNumber: commissionerMemberNumbers[index].trim() || undefined })));
-      setCommissionerRecords(savedCommission.commissioners);
-      const submitted = await electionsApi.submitForGaApproval(activeCommissionId);
-      setCommissionStatus(submitted.status);
-      setCommissionerRecords(submitted.commissioners);
-      setApiMessage(`IEC setup saved. Status: ${submitted.status}. It is awaiting separate General Assembly approval.`);
-    } catch (error) {
-      setApiError(error instanceof Error ? error.message : "Unable to save IEC setup.");
-    } finally { setSaving(false); }
-  }
-
   return (
     <section className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_8px_30px_rgba(11,38,51,0.04)] sm:p-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -125,7 +98,7 @@ export default function IECSetupPreview() {
       </section>
 
       <button type="button" disabled={!canPreview} onClick={() => setPreview(true)} className="mt-6 rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white hover:bg-[#163C4B] disabled:cursor-not-allowed disabled:opacity-40">Preview setup record</button>
-      <button type="button" disabled={!canSave} onClick={saveSetup} className="ml-3 mt-6 rounded-xl bg-[#168DB8] px-5 py-3 text-sm font-bold text-white hover:bg-[#11799D] disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Saving IEC setup..." : commissionId ? "IEC setup saved" : "Save setup and submit to GA"}</button>
+      <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Official IEC creation and submission are not enabled in this feature. First create and save the election cycle in Election Preparation. IEC establishment will be delivered as a separate complete feature with its own backend integration and approval safeguards.</p>
       {apiError && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{apiError}</p>}
       {apiMessage && <div className="mt-4 rounded-xl border border-[#168DB8]/20 bg-[#168DB8]/5 p-4 text-sm text-[#0B2633]">{apiMessage}<p className="mt-1 text-xs text-black/50">Commission ID: {commissionId}</p></div>}
       {commissionId && <p className="mt-3 text-xs text-black/45">Current IEC status: {commissionStatus ?? "Unknown"}. GA approval is a separate constitutional decision. The setup creator cannot approve their own submission. Ordinary Administrator and Super Administrator roles cannot use platform access as GA authority; the distinct System Owner exception remains protected and is subject to the backend's creator-separation check.</p>}

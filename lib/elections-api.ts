@@ -24,8 +24,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export type ElectionCycle = {
   id: string; code: string; title: string; status: string;
+  description?: string | null;
+  nominationsOpenAt?: string | null; nominationsCloseAt?: string | null;
   campaignStartsAt?: string | null; campaignEndsAt?: string | null;
   votingStartsAt?: string | null; votingEndsAt?: string | null;
+  organisationalApprovalReference?: string | null; organisationalDecisionAt?: string | null;
+  universityApprovalReference?: string | null; universityApprovalAt?: string | null;
+  createdAt?: string; updatedAt?: string;
   ballotMethod?: "NOT_CONFIGURED" | "PHYSICAL" | "ELECTRONIC";
   ballotMethodIecResolutionReference?: string | null;
   ballotMethodUniversityApprovalReference?: string | null;
@@ -52,8 +57,22 @@ export const electionsApi = {
   freezeVoterRoll: (cycleId: string, input: { cutoffAt: string; approvalReference: string }) =>
     request<any>(`/elections/cycles/${cycleId}/voter-roll/freeze`, { method: "POST", body: JSON.stringify(input) }),
   listCycles: () => request<ElectionCycle[]>("/elections/cycles"),
-  createCycle: (input: { code: string; title: string }) =>
-    request<ElectionCycle>("/elections/cycles", { method: "POST", body: JSON.stringify(input) }),
+  createCycle: (input: {
+    code: string; title: string; description?: string;
+    nominationsOpenAt: string; nominationsCloseAt: string;
+    campaignStartsAt: string; campaignEndsAt: string;
+    votingStartsAt: string; votingEndsAt: string;
+    organisationalApprovalReference: string; organisationalDecisionAt: string;
+    universityApprovalReference: string; universityApprovalAt: string;
+  }) => request<ElectionCycle>("/elections/cycles", { method: "POST", body: JSON.stringify(input) }),
+  updateCycle: (cycleId: string, input: {
+    code: string; title: string; description?: string;
+    nominationsOpenAt: string; nominationsCloseAt: string;
+    campaignStartsAt: string; campaignEndsAt: string;
+    votingStartsAt: string; votingEndsAt: string;
+    organisationalApprovalReference: string; organisationalDecisionAt: string;
+    universityApprovalReference: string; universityApprovalAt: string;
+  }) => request<ElectionCycle>(`/elections/cycles/${cycleId}`, { method: "PATCH", body: JSON.stringify(input) }),
   openNominations: (cycleId: string, input: { nominationsOpenAt: string; nominationsCloseAt: string; campaignStartsAt: string; campaignEndsAt: string; votingStartsAt: string; votingEndsAt: string; universityApprovalReference: string; universityApprovalAt: string }) =>
     request<any>(`/elections/cycles/${cycleId}/open-nominations`, { method: "POST", body: JSON.stringify(input) }),
   createCommission: (cycleId: string, input: { invitationReference: string; invitationDate: string }) =>
