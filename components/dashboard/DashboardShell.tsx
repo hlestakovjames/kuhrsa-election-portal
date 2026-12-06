@@ -20,9 +20,9 @@ type DashboardShellProps = {
 };
 
 const titles: Record<PortalType, string> = {
-  member: "Member Portal",
-  executive: "Executive Portal",
-  administration: "Administration Portal",
+  member: "Member Election Workspace",
+  executive: "Executive Election Workspace",
+  administration: "Election Administration",
 };
 
 export default function DashboardShell({
@@ -42,7 +42,7 @@ export default function DashboardShell({
   });
 
   return (
-    <div className="h-screen overflow-hidden bg-[#F6FBFD]">
+    <div className="h-screen overflow-hidden bg-[#F3F8FC]">
       <DashboardSidebar
         portal={portal}
         user={user}
@@ -79,7 +79,7 @@ export default function DashboardShell({
 
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-[#168DB8]">
-                  KUHRSA
+                  KUHRSA · ELECTIONS
                 </p>
 
                 <p className="mt-0.5 text-sm font-bold text-[#0B2633]">
