@@ -38,7 +38,7 @@ export default function IECSetupPreview() {
 
   useEffect(() => {
     let active = true;
-    electionsApi.listCycles()
+    electionsApi.listIecCycles()
       .then((items) => {
         if (!active) return;
         setCycles(items);
