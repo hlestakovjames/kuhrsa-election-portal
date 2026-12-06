@@ -132,7 +132,7 @@ export const electionsApi = {
     }),
   submitForGaApproval: (commissionId: string) =>
     request<ElectoralCommission>("/elections/commissions/" + commissionId + "/submit-for-ga-approval", { method: "POST", body: "{}" }),
-  replaceRejectedCommissioner: (commissionId: string, commissionerId: string, memberNumber: string) =>
+  replaceUnapprovedCommissioner: (commissionId: string, commissionerId: string, memberNumber: string) =>
     request<ElectoralCommission>(
       "/elections/commissions/" + commissionId + "/commissioners/" + commissionerId + "/replace",
       { method: "POST", body: JSON.stringify({ memberNumber }) },
