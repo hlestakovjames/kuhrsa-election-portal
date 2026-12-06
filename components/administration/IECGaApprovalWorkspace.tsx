@@ -32,6 +32,19 @@ export default function IECGaApprovalWorkspace() {
     return () => { active = false; };
   }, []);
 
+  async function refreshQueue() {
+    setLoading(true); setError("");
+    try {
+      const items = await electionsApi.listPendingGaApproval();
+      setPending(items);
+      if (commissionId && !items.some((item) => item.id === commissionId)) {
+        setCommissionId(""); setCommissionerId("");
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The GA queue could not be refreshed.");
+    } finally { setLoading(false); }
+  }
+
   const selected = useMemo(() => pending.find((item) => item.id === commissionId) ?? null, [pending, commissionId]);
   const undecided = selected?.commissioners.filter((item) => item.status === "PROPOSED") ?? [];
   const nominee = undecided.find((item) => item.id === commissionerId) ?? null;
@@ -77,7 +90,10 @@ export default function IECGaApprovalWorkspace() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="text-lg font-black text-[#0B2633]">Pending IEC submissions</h2><p className="mt-1 text-sm text-black/50">Only submissions awaiting individual GA decisions appear here.</p></div>
           <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
             <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">{loading ? "Loading…" : pending.length + " pending"}</span>
+            <button type="button" onClick={refreshQueue} disabled={loading} className="rounded-xl border border-black/10 px-3 py-2 text-xs font-bold text-[#0B2633] disabled:opacity-40">Refresh queue</button>
+          </div>
             <button type="button" disabled={loading} onClick={() => {
               setLoading(true); setError("");
               electionsApi.listPendingGaApproval()
