@@ -100,7 +100,7 @@ function getAdministrationSections(): NavSection[] {
         { label: "Voting Controls", href: "/administration/elections/voting", icon: "elections" },
         { label: "Results & Petitions", href: "/administration/elections/results", icon: "reports" },
         { label: "Election Records", href: "/administration/elections/all", icon: "reports" },
-        { label: "Publication Preview", href: "/administration/elections/publication", icon: "content" },
+        { label: "Notice Publication", href: "/administration/elections/publication", icon: "content" },
       ],
     },
   ];
