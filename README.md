@@ -30,10 +30,10 @@ The application currently reads one environment variable:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API, e.g. `https://api.your-kuhrsa-domain.example`. Do not set this to the Election Portal's Vercel URL. |
+| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API, Use `https://kuhrsa-backend.vercel.app`. Do not set this to the Election Portal's Vercel URL. |
 
-Copy `.env.example` to `.env.local` for local development and replace the placeholder with the real backend API base URL. In Vercel, add the same variable under **Project → Settings → Environment Variables**, for the Preview and Production environments as appropriate, then redeploy.
+Copy `.env.example` to `.env.local` for local development and the template already contains the current backend API base URL. In Vercel, add the same variable under **Project → Settings → Environment Variables**, for the Preview and Production environments as appropriate, then redeploy.
 
-The API must permit requests from `https://kuhrsa-election-portal.vercel.app` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
+The configured API base URL is `https://kuhrsa-backend.vercel.app`. The API must permit requests from `https://kuhrsa-election-portal.vercel.app` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
 
 No client secret, database URL, signing key, or access token belongs in a `NEXT_PUBLIC_*` variable. Do not commit `.env.local` or real secrets.
