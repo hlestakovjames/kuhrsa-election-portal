@@ -29,7 +29,6 @@ export default function IECSetupPreview() {
   const [invitationDate, setInvitationDate] = useState("");
   const [memberNumbers, setMemberNumbers] = useState(Array.from({ length: 7 }, () => ""));
   const [replacementNumbers, setReplacementNumbers] = useState<Record<string, string>>({});
-  const [replacementNumbers, setReplacementNumbers] = useState<Record<string, string>>({});
   const [replacingId, setReplacingId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -118,22 +117,6 @@ export default function IECSetupPreview() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The rejected nominee could not be replaced.");
     } finally { setReplacingId(""); }
-  }
-
-  async function replaceNominee(commissionerId: string) {
-    if (!commission || saving) return;
-    const memberNumber = replacementNumbers[commissionerId]?.trim();
-    if (!memberNumber) return;
-    setSaving(true); setError(""); setMessage("");
-    try {
-      const updated = await electionsApi.replaceUnapprovedCommissioner(commission.id, commissionerId, memberNumber);
-      setCommission(updated);
-      setCycles((current) => current.map((item) => item.id === cycleId ? { ...item, commission: updated } : item));
-      setReplacementNumbers((current) => { const next = { ...current }; delete next[commissionerId]; return next; });
-      setMessage("The nominee record has been replaced. Previous individual GA decisions for the other six Commissioners remain unchanged. The replacement nominee is awaiting an individual GA decision.");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The nominee could not be replaced.");
-    } finally { setSaving(false); }
   }
 
   async function submitForGa() {
@@ -247,23 +230,6 @@ export default function IECSetupPreview() {
                     {commission.commissioners.length === 7 && <button type="button" disabled={!canSubmit || submitting} onClick={submitForGa} className="rounded-xl bg-[#0B2633] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{submitting ? "Submitting to GA…" : "Submit seven nominees for GA approval"}</button>}
                   </div>
                 )}
-                {commission.status === "AWAITING_GA_APPROVAL" && (
-                  <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                    <p className="font-bold">Submitted for individual GA decisions. This Commission is not operational.</p>
-                    <p className="mt-1">If the GA rejects a nominee, replace only that nominee below. The other six individual decisions remain intact and the replacement returns to the GA queue.</p>
-                  </div>
-                )}
-                {commission.status === "AWAITING_GA_APPROVAL" && commission.commissioners.filter((person) => person.status === "REJECTED" || person.status === "PROPOSED").map((person) => (
-                  <div key={person.id} className="mt-3 flex flex-col gap-3 rounded-xl border border-black/10 p-4 sm:flex-row sm:items-end">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-black text-black/55">{person.status === "REJECTED" ? "Replace GA-rejected nominee" : "Replace undecided nominee (if required)"}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#0B2633]">{person.fullName} · {person.memberNumber}</p>
-                      {person.gaDecisionReason && <p className="mt-1 text-xs text-red-700">GA reason: {person.gaDecisionReason}</p>}
-                      <input value={replacementNumbers[person.id] ?? ""} onChange={(event) => setReplacementNumbers((current) => ({ ...current, [person.id]: event.target.value.toUpperCase() }))} placeholder="Replacement KUHRSA member number" className="mt-3 w-full rounded-xl border border-black/10 px-4 py-3 text-sm" />
-                    </div>
-                    <button type="button" disabled={!replacementNumbers[person.id]?.trim() || saving} onClick={() => replaceNominee(person.id)} className="rounded-xl border border-[#168DB8]/30 px-4 py-3 text-sm font-bold text-[#168DB8] disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Replacing…" : "Replace this nominee"}</button>
-                  </div>
-                ))}
                 {commission.status === "ACTIVE" && <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">All seven nominees have received individual GA approval. The IEC is now operational. Commissioner access has been assigned only to these seven verified member accounts.</p>}
               </div>
             </>
