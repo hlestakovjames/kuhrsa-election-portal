@@ -11,14 +11,14 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "KUHRSA Elections" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "KUHRSA IEC" },
   title: {
-    default: "KUHRSA Election Portal",
-    template: "%s | KUHRSA Election Portal",
+    default: "KUHRSA IEC",
+    template: "%s | KUHRSA IEC",
   },
   description:
-    "The official KUHRSA Election Portal for election information, candidate engagement, election administration and member participation.",
-  applicationName: "KUHRSA Election Portal",
+    "The Independent Electoral Commission (IEC) application for KUHRSA election administration, candidate engagement and member participation.",
+  applicationName: "KUHRSA IEC",
   robots: {
     index: false,
     follow: false,
