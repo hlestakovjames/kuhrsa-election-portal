@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "KUHRSA Election Portal",
-  "short_name": "KUHRSA Elections",
-  "description": "KUHRSA election information, candidate engagement and secure election participation.",
+  "name": "KUHRSA IEC",
+  "short_name": "IEC",
+  "description": "Independent Electoral Commission for KUHRSA election administration and member participation.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

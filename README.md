@@ -1,6 +1,10 @@
-# KUHRSA Election Portal
+# KUHRSA IEC
 
-Independent KUHRSA election application, transferred from the KUHRSA portal frontend.
+The independent electoral application for the Kisii University Human Resource Students' Association (KUHRSA), used for election administration and member election participation.
+
+## Commission identity
+
+**KUHRSA IEC** means the **Independent Electoral Commission of KUHRSA**. It is a distinct commission established to administer the association's election period and support election participation. The application serves both the commission's authorised electoral workspaces and member-facing election participation.
 
 ## Deployment address
 
@@ -34,7 +38,7 @@ The application currently reads one environment variable:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API. Production value: `https://api.kuhrsa.nexushubgroup.co.ke`. Do not set this to the Election Portal's Vercel URL. |
+| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API. Production value: `https://api.kuhrsa.nexushubgroup.co.ke`. Do not set this to the KUHRSA IEC's own Vercel URL. |
 
 Copy `.env.example` to `.env.local` for local development and the template uses localhost for local development; set the production API URL in Vercel. In Vercel, configure the variable for the Production environment. Git-triggered deployments from non-`main` branches are disabled by the repository deployment policy.
 
@@ -42,11 +46,10 @@ The production API base URL is `https://api.kuhrsa.nexushubgroup.co.ke`; the Ver
 
 No client secret, database URL, signing key, or access token belongs in a `NEXT_PUBLIC_*` variable. Do not commit `.env.local` or real secrets.
 
-
 ## Frontend workspace map
 
-- **Member workspace:** election overview, eligibility, candidate application, submitted applications, voting access information, petitions, and the IEC internal leadership workspace.
-- **Election administration:** election dashboard, preparation and publication previews, IEC setup, GA approval evidence, candidate review, positions, eligibility, and election records.
+- **Member participation:** election overview, eligibility, candidate application, submitted applications, voting access information, petitions, and election results.
+- **Commission workspaces:** election dashboard, preparation and publication previews, IEC setup, GA approval evidence, candidate review, positions, eligibility, and election records.
 - **Shared identity:** the application signs in through KUHRSA's central authentication API. It does not maintain a separate member account database.
 - **Role boundaries:** navigation is tailored to the signed-in workspace. The backend must enforce every permission and decision; hiding a menu item is not an authorization control.
 
@@ -58,7 +61,6 @@ No client secret, database URL, signing key, or access token belongs in a `NEXT_
 - No electronic ballot is cast or stored by the current frontend. Remote voting and remotely supervised assistance remain unavailable until ballot secrecy, identity/ballot separation, replay prevention, exactly-once vote handling and independent verification are complete.
 - Preparation and publication previews do not create official election records or publish notices.
 
+## Student electoral entitlement administration
 
-### Student electoral entitlement administration
-
-The administration Eligibility workspace now provides a member-number lookup and an evidence-backed decision interface for student electoral entitlement. Authorised administrators can record either a verified entitlement or confirmation that the four-year student entitlement limit has been reached. The central backend validates permissions and transitions; this screen cannot edit voter-roll snapshots, bypass active-membership requirements, or enable voting.
+The administration Eligibility workspace provides a member-number lookup and an evidence-backed decision interface for student electoral entitlement. Authorised administrators can record either a verified entitlement or confirmation that the four-year student entitlement limit has been reached. The central backend validates permissions and transitions; this screen cannot edit voter-roll snapshots, bypass active-membership requirements, or enable voting.
