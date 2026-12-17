@@ -4,7 +4,7 @@ Independent KUHRSA election application, transferred from the KUHRSA portal fron
 
 ## Deployment address
 
-Intended Vercel deployment: https://kuhrsa-election-portal.vercel.app/
+Production domain: https://election.kuhrsa.nexushubgroup.co.ke/
 
 The address is the configured deployment target; it is not proof that a deployment is live or that authentication is connected.
 
@@ -34,11 +34,11 @@ The application currently reads one environment variable:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API. Current intended value: `https://kuhrsa-backend.vercel.app`. Do not set this to the Election Portal's Vercel URL. |
+| `NEXT_PUBLIC_API_URL` | Yes for connected operation | Base URL of the central KUHRSA backend API. Production value: `https://api.kuhrsa.nexushubgroup.co.ke`. Do not set this to the Election Portal's Vercel URL. |
 
-Copy `.env.example` to `.env.local` for local development and the template already contains the current backend API base URL. In Vercel, configure the variable for the Production environment. Git-triggered deployments from non-`main` branches are disabled by the repository deployment policy.
+Copy `.env.example` to `.env.local` for local development and the template uses localhost for local development; set the production API URL in Vercel. In Vercel, configure the variable for the Production environment. Git-triggered deployments from non-`main` branches are disabled by the repository deployment policy.
 
-The repository template sets the intended API base URL to `https://kuhrsa-backend.vercel.app`; the Vercel project's environment settings still need to be configured separately. The API must permit requests from `https://kuhrsa-election-portal.vercel.app` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
+The production API base URL is `https://api.kuhrsa.nexushubgroup.co.ke`; the Vercel project's environment settings must be configured separately. The API must permit requests from `https://election.kuhrsa.nexushubgroup.co.ke` through its CORS configuration and must expose the shared `/auth/login`, `/auth/me`, and Elections API routes. The backend must remain the authority for authentication, role permissions, eligibility, and election state.
 
 No client secret, database URL, signing key, or access token belongs in a `NEXT_PUBLIC_*` variable. Do not commit `.env.local` or real secrets.
 
